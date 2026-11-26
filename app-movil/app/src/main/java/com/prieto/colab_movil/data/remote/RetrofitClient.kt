@@ -53,6 +53,13 @@ object RetrofitClient {
         retrofit.create(ProyectoApiService::class.java)
     }
 
+    val cicloProyectoApiService: ProyectoApiService by lazy {
+        retrofit.newBuilder()
+            .client(okHttpClient.newBuilder().retryOnConnectionFailure(false).build())
+            .build()
+            .create(ProyectoApiService::class.java)
+    }
+
     val planificacionApiService: PlanificacionApiService by lazy {
         retrofit.create(PlanificacionApiService::class.java)
     }
@@ -66,6 +73,10 @@ object RetrofitClient {
 
     val misTareasApiService: MisTareasApiService by lazy {
         retrofit.create(MisTareasApiService::class.java)
+    }
+
+    val notificacionesApiService: NotificacionesApiService by lazy {
+        retrofit.create(NotificacionesApiService::class.java)
     }
 
     val avanceApiService: AvanceApiService by lazy {
