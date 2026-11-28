@@ -8,20 +8,20 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prieto.colab_movil.data.model.EstadoProyecto
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @Composable
 internal fun EstadoProyectoBadge(estado: EstadoProyecto) {
     val (fondo, texto) = when (estado) {
-        EstadoProyecto.PLANIFICACION_PROPUESTA -> Color(0xFFFFF3D6) to Color(0xFF805500)
-        EstadoProyecto.EN_DESARROLLO -> Color(0xFFE8EFFF) to Color(0xFF254D9C)
-        EstadoProyecto.FINALIZADO -> Color(0xFFD8F5E8) to Color(0xFF066B4B)
-        EstadoProyecto.CANCELADO -> Color(0xFFFDECEB) to Color(0xFFB42318)
-        else -> Color(0xFFEEF0F6) to Color(0xFF464555)
+        EstadoProyecto.PLANIFICACION_PROPUESTA -> ColabTheme.colors.proposalContainer to ColabTheme.colors.proposalText
+        EstadoProyecto.EN_DESARROLLO -> ColabTheme.colors.developmentContainer to ColabTheme.colors.developmentText
+        EstadoProyecto.FINALIZADO -> ColabTheme.colors.finishedContainer to ColabTheme.colors.finishedText
+        EstadoProyecto.CANCELADO -> ColabTheme.colors.cancelledContainer to ColabTheme.colors.cancelledText
+        else -> ColabTheme.colors.draftContainer to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Surface(shape = CircleShape, color = fondo, contentColor = texto) {
         Text(estado.titulo, Modifier.padding(horizontal = 9.dp, vertical = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)

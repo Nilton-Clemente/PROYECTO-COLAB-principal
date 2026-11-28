@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 enum class SeccionPrincipal { PROYECTOS, INVITACIONES, PERFIL }
 
@@ -34,15 +36,15 @@ fun ColabBottomBar(
     onPerfil: () -> Unit,
     hayInvitaciones: Boolean = false,
     iconosRellenos: Boolean = false,
-    colorNoSeleccionado: Color = Color(0xFF64647A),
+    colorNoSeleccionado: Color = ColabTheme.colors.subtleText,
     elevacion: Dp = 3.dp
 ) {
     val colores = NavigationBarItemDefaults.colors(
-        selectedIconColor = Color(0xFF3525CD), selectedTextColor = Color(0xFF3525CD),
+        selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
         indicatorColor = Color.Transparent, unselectedIconColor = colorNoSeleccionado,
         unselectedTextColor = colorNoSeleccionado
     )
-    NavigationBar(containerColor = Color.White, tonalElevation = elevacion) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = elevacion) {
         NavigationBarItem(
             selected = seleccionada == SeccionPrincipal.PROYECTOS, onClick = onProyectos, colors = colores,
             icon = { Icon(if (iconosRellenos) Icons.Filled.Folder else Icons.Outlined.Folder, null) },
@@ -54,7 +56,8 @@ fun ColabBottomBar(
                 BadgedBox(badge = {
                     if (hayInvitaciones) {
                         Badge(modifier = Modifier.semantics { contentDescription = "Invitaciones pendientes" },
-                            containerColor = Color(0xFF960014))
+                            containerColor = ColabTheme.colors.notificationBadge,
+                            contentColor = ColabTheme.colors.onNotificationBadge)
                     }
                 }) {
                     Icon(if (iconosRellenos) Icons.Filled.Mail else Icons.Outlined.Mail, null)

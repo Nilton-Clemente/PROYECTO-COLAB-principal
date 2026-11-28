@@ -1,20 +1,25 @@
 package com.prieto.colab_movil.ui.tareas
 
 import androidx.compose.ui.graphics.Color
+import com.prieto.colab_movil.ui.theme.ColabTaskColors
 
 internal data class ColoresEstadoTarea(val fondo: Color, val texto: Color)
 
-internal fun coloresEstadoTarea(estado: EstadoTarea, seleccionada: Boolean): ColoresEstadoTarea =
+internal fun coloresEstadoTarea(
+    estado: EstadoTarea,
+    seleccionada: Boolean,
+    colores: ColabTaskColors = ColabTaskColors()
+): ColoresEstadoTarea =
     if (seleccionada) {
         ColoresEstadoTarea(
             fondo = when (estado) {
-                EstadoTarea.PENDIENTE -> Color(0xFF4B5563)
-                EstadoTarea.EN_PROGRESO -> Color(0xFF1D4ED8)
-                EstadoTarea.BLOQUEADA -> Color(0xFFB91C1C)
-                EstadoTarea.COMPLETADA -> Color(0xFF15803D)
+                EstadoTarea.PENDIENTE -> colores.pending
+                EstadoTarea.EN_PROGRESO -> colores.inProgress
+                EstadoTarea.BLOQUEADA -> colores.blocked
+                EstadoTarea.COMPLETADA -> colores.completed
             },
-            texto = Color.White
+            texto = colores.onSelected
         )
     } else {
-        ColoresEstadoTarea(Color(0xFFF3F4F6), Color(0xFF1F2937))
+        ColoresEstadoTarea(colores.unselected, colores.onUnselected)
     }

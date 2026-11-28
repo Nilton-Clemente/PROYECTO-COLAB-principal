@@ -1,6 +1,6 @@
 package com.prieto.colab_movil.ui.tareas
 
-import androidx.compose.material3.MaterialTheme
+import com.prieto.colab_movil.ui.theme.ColabmovilTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
@@ -21,9 +21,9 @@ class RegistrarAvanceScreenTest {
     @get:Rule val compose = createComposeRule()
     private val nota = "Implementación y pruebas de seguridad"
 
-    private fun mostrar(repository: RepositorioPrueba = RepositorioPrueba(), onBack: () -> Unit = {}): RegistrarAvanceViewModel {
+    private fun mostrar(repository: RepositorioPrueba = RepositorioPrueba(), darkTheme: Boolean = false, onBack: () -> Unit = {}): RegistrarAvanceViewModel {
         val vm = RegistrarAvanceViewModel(repository)
-        compose.setContent { MaterialTheme { RegistrarAvanceScreen(7, 21, onBack, vm) } }
+        compose.setContent { ColabmovilTheme(darkTheme = darkTheme) { RegistrarAvanceScreen(7, 21, onBack, vm) } }
         compose.waitForIdle()
         return vm
     }
@@ -52,6 +52,16 @@ class RegistrarAvanceScreenTest {
     @Test
     fun tarjetaUsuarioConservaColoresOriginalesYDatosDelPerfil() {
         mostrar()
+        comprobarTarjetaUsuario()
+    }
+
+    @Test
+    fun tarjetaUsuarioConservaColoresOriginalesEnModoOscuro() {
+        mostrar(darkTheme = true)
+        comprobarTarjetaUsuario()
+    }
+
+    private fun comprobarTarjetaUsuario() {
         compose.onNodeWithTag("avance-contenido").performScrollToNode(hasTestTag("avance-usuario"))
         val tarjeta = compose.onNodeWithTag("avance-usuario").assertIsDisplayed().captureToImage().toPixelMap()
         assertEquals(Color(0xFFEAEDFF), tarjeta[tarjeta.width / 2, 4])

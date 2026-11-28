@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,13 +18,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-
-private val Primary = Color(0xFF3525CD)
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @Composable
 fun EditarProyectoScreen(
@@ -41,7 +40,7 @@ fun EditarProyectoScreen(
     when (val state = uiState) {
         is EditarProyectoUiState.Loading -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Primary)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
         is EditarProyectoUiState.Error -> {
@@ -54,7 +53,7 @@ fun EditarProyectoScreen(
             ) {
                 Text(
                     state.message,
-                    color = Color(0xFF93000A),
+                    color = ColabTheme.colors.destructiveText,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
                 )
@@ -64,7 +63,7 @@ fun EditarProyectoScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = onCancelar) {
-                    Text("Volver", color = Primary)
+                    Text("Volver", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

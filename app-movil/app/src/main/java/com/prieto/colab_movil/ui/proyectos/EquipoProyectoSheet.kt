@@ -21,16 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prieto.colab_movil.data.model.IntegranteResponseDto
-
-private val Primary = Color(0xFF3525CD)
-private val PrimaryContainer = Color(0xFF4F46E5)
-private val SurfaceLowest = Color(0xFFFFFFFF)
-private val SurfaceLow = Color(0xFFF2F3FF)
-private val TextPrimary = Color(0xFF131B2E)
-private val TextSecondary = Color(0xFF464555)
-private val Green = Color(0xFF006C49)
-private val Red = Color(0xFF93000A)
-private val RedBackground = Color(0xFFFFDAD6)
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @Composable
 fun EquipoProyectoContent(
@@ -53,12 +44,12 @@ fun EquipoProyectoContent(
                 "Equipo del Proyecto",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 "${equipoDto.size} integrantes",
                 fontSize = 13.sp,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -70,7 +61,7 @@ fun EquipoProyectoContent(
                 .fillMaxWidth()
                 .height(54.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Primary)
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             Text("＋  Invitar integrante", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -79,14 +70,14 @@ fun EquipoProyectoContent(
             "Miembros del Squad",
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
-            color = TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         if (equipoDto.isEmpty()) {
             Text(
                 "Aún no hay integrantes en este proyecto.",
                 fontSize = 13.sp,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
             equipoDto.forEach { integrante ->
@@ -116,7 +107,7 @@ private fun InvitarIntegranteSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = SurfaceLowest
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
@@ -128,13 +119,13 @@ private fun InvitarIntegranteSheet(
                 "Invitar integrante",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(12.dp))
             Text(
                 "Ingresa el correo institucional del estudiante.",
                 fontSize = 14.sp,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
@@ -149,7 +140,7 @@ private fun InvitarIntegranteSheet(
             if (error != null) {
                 Text(
                     error ?: "",
-                    color = Red,
+                    color = ColabTheme.colors.destructiveText,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -167,7 +158,7 @@ private fun InvitarIntegranteSheet(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Primary)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text("Invitar", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -183,7 +174,7 @@ private fun CapacidadSquad(total: Int) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceLow)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -191,10 +182,10 @@ private fun CapacidadSquad(total: Int) {
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFE2DFFF)),
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("♧", fontSize = 28.sp, color = Primary, fontWeight = FontWeight.Bold)
+                    Text("♧", fontSize = 28.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 }
 
                 Spacer(Modifier.width(12.dp))
@@ -204,13 +195,13 @@ private fun CapacidadSquad(total: Int) {
                         "CAPACIDAD DE SQUAD",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         "$total de $capacidad integrantes",
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -223,14 +214,14 @@ private fun CapacidadSquad(total: Int) {
                         .weight(1f)
                         .height(9.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFDADFFD))
+                        .background(ColabTheme.colors.teamAvatar)
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth(progreso)
                             .clip(CircleShape)
-                            .background(Primary)
+                            .background(MaterialTheme.colorScheme.primary)
                     )
                 }
 
@@ -239,7 +230,7 @@ private fun CapacidadSquad(total: Int) {
                 Text(
                     "${total * 20}%",
                     fontSize = 13.sp,
-                    color = Green,
+                    color = ColabTheme.colors.success,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -256,7 +247,7 @@ private fun TarjetaIntegrante(integrante: IntegranteResponseDto) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
@@ -267,10 +258,10 @@ private fun TarjetaIntegrante(integrante: IntegranteResponseDto) {
                 modifier = Modifier
                     .size(52.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFFE2DFFF)),
+                    .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Text(iniciales, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(iniciales, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
 
             Spacer(Modifier.width(12.dp))
@@ -280,7 +271,7 @@ private fun TarjetaIntegrante(integrante: IntegranteResponseDto) {
                     integrante.nombre,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -288,7 +279,7 @@ private fun TarjetaIntegrante(integrante: IntegranteResponseDto) {
                 Text(
                     integrante.email,
                     fontSize = 12.sp,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -298,11 +289,11 @@ private fun TarjetaIntegrante(integrante: IntegranteResponseDto) {
                 Spacer(Modifier.width(6.dp))
                 Column(horizontalAlignment = Alignment.End) {
                     if (propietario) {
-                        EtiquetaEstado("Propietario", PrimaryContainer, Color.White)
+                        EtiquetaEstado("Propietario", ColabTheme.colors.brandAccent, ColabTheme.colors.onBrandAccent)
                     }
                     if (propietario && pendiente) Spacer(Modifier.height(4.dp))
                     if (pendiente) {
-                        EtiquetaEstado("Pendiente", RedBackground, Red)
+                        EtiquetaEstado("Pendiente", MaterialTheme.colorScheme.errorContainer, ColabTheme.colors.destructiveText)
                     }
                 }
             }

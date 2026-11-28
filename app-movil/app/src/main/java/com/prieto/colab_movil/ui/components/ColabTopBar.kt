@@ -9,11 +9,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -28,17 +29,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ColabTopBar(
     onNotificaciones: () -> Unit,
     onPerfil: () -> Unit,
-    colorIconoNotificaciones: Color = Color(0xFF64647A),
+    colorIconoNotificaciones: Color = ColabTheme.colors.subtleText,
     notificacionesSinLeer: Int? = null
 ) {
     TopAppBar(
-        title = { Text("Colab", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Color(0xFF131B2E)) },
+        title = { Text("Colab", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) },
         actions = {
             IconButton(onClick = onNotificaciones, modifier = Modifier.semantics {
                 stateDescription = notificacionesSinLeer?.let { "$it notificaciones sin leer" }
@@ -54,12 +56,12 @@ fun ColabTopBar(
             }
             Box(
                 modifier = Modifier.padding(end = 16.dp).size(34.dp).clip(CircleShape)
-                    .background(Color(0xFF3525CD)).clickable(role = Role.Button, onClick = onPerfil),
+                    .background(ColabTheme.colors.userAvatar).clickable(role = Role.Button, onClick = onPerfil),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Outlined.Person, contentDescription = "Mi perfil", tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(Icons.Outlined.Person, contentDescription = "Mi perfil", tint = ColabTheme.colors.onUserAvatar, modifier = Modifier.size(18.dp))
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFFFAF8FF))
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
     )
 }

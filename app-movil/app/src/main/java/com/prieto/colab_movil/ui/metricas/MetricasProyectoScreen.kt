@@ -25,14 +25,7 @@ import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
 import com.prieto.colab_movil.ui.proyectos.EstadoProyectoBadge
 import com.prieto.colab_movil.ui.proyectos.iniciales
-
-private val Fondo = Color(0xFFFAF8FF)
-private val Suave = Color(0xFFF2F3FF)
-private val Primario = Color(0xFF3525CD)
-private val Verde = Color(0xFF006C49)
-private val Rojo = Color(0xFF93000A)
-private val Gris = Color(0xFF464555)
-private val Pista = Color(0xFFE2E7FF)
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @Composable
 fun MetricasProyectoScreen(
@@ -51,21 +44,21 @@ fun MetricasProyectoScreen(
     }
 
     Scaffold(
-        containerColor = Fondo,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ColabBarraSecundaria("Métricas del proyecto", onVolver = onBack, descripcionVolver = "Volver al proyecto")
         }
     ) { padding ->
         when (val actual = estado) {
             MetricasProyectoUiState.Cargando -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Primario)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
             is MetricasProyectoUiState.Error -> Column(
                 Modifier.fillMaxSize().padding(padding).padding(24.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(actual.mensaje, color = Rojo)
+                Text(actual.mensaje, color = ColabTheme.colors.destructiveText)
                 if (actual.permiteReintentar) TextButton(onClick = { viewModel.cargar(proyectoId) }) { Text("Reintentar") }
             }
             is MetricasProyectoUiState.Listo -> ColabActualizar(
@@ -88,21 +81,21 @@ private fun ContenidoMetricas(datos: MetricasProyectoDatos, aviso: String?, onBa
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (aviso != null) item { Text(aviso, color = Rojo, style = MaterialTheme.typography.bodySmall) }
+        if (aviso != null) item { Text(aviso, color = ColabTheme.colors.destructiveText, style = MaterialTheme.typography.bodySmall) }
         item {
-            TarjetaMetricas(color = Suave) {
+            TarjetaMetricas(color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 EstadoProyectoBadge(proyecto.estadoProyecto)
                 Text(proyecto.nombre, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("Entrega: ${fechaEntregaVisible(proyecto.fechaEntrega)}", color = Gris)
-                if (entregaVencida(proyecto)) Text("Fecha de entrega vencida", color = Rojo, fontWeight = FontWeight.SemiBold)
-                if (proyecto.estadoProyecto.cerrado) Text("Consulta del avance registrado antes del cierre.", color = Gris)
+                Text("Entrega: ${fechaEntregaVisible(proyecto.fechaEntrega)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (entregaVencida(proyecto)) Text("Fecha de entrega vencida", color = ColabTheme.colors.destructiveText, fontWeight = FontWeight.SemiBold)
+                if (proyecto.estadoProyecto.cerrado) Text("Consulta del avance registrado antes del cierre.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (metricas.totalTareas == 0L) {
             item {
                 TarjetaMetricas {
                     Titulo("Aún no hay tareas para medir")
-                    Text("Las métricas estarán disponibles cuando el proyecto tenga una planificación con tareas.", color = Gris)
+                    Text("Las métricas estarán disponibles cuando el proyecto tenga una planificación con tareas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextButton(onClick = onBack) { Text("Volver al detalle del proyecto") }
                 }
             }
@@ -112,10 +105,10 @@ private fun ContenidoMetricas(datos: MetricasProyectoDatos, aviso: String?, onBa
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Titulo("Avance por integrante")
-                    Text("Tareas completadas sobre las asignadas a cada integrante activo.", color = Gris, style = MaterialTheme.typography.bodySmall)
+                    Text("Tareas completadas sobre las asignadas a cada integrante activo.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (metricas.porResponsable.isNullOrEmpty()) item { Text("No hay integrantes activos para mostrar.", color = Gris) }
+            if (metricas.porResponsable.isNullOrEmpty()) item { Text("No hay integrantes activos para mostrar.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(metricas.porResponsable.orEmpty(), key = { it.integranteId }) { responsable ->
                 val integrante = equipoPorId[responsable.integranteId]
                 AvanceIntegrante(
@@ -138,9 +131,9 @@ private fun ProgresoGeneral(metricas: MetricasProyectoDto) {
             Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(
                     progress = { (avance / 100).toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxSize(), color = Primario, trackColor = Pista, strokeWidth = 6.dp
+                    modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh, strokeWidth = 6.dp
                 )
-                Text(textoPorcentaje(avance), color = Primario, fontWeight = FontWeight.Bold)
+                Text(textoPorcentaje(avance), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
             Text("${metricas.completadas} de ${metricas.totalTareas} tareas completadas", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
         }
@@ -150,8 +143,8 @@ private fun ProgresoGeneral(metricas: MetricasProyectoDto) {
 @Composable
 private fun DistribucionTareas(metricas: MetricasProyectoDto) {
     val estados = listOf(
-        Triple("Completadas", metricas.completadas, Verde), Triple("En progreso", metricas.enProgreso, Primario),
-        Triple("Pendientes", metricas.pendientes, Gris), Triple("Bloqueadas", metricas.bloqueadas, Rojo)
+        Triple("Completadas", metricas.completadas, ColabTheme.colors.success), Triple("En progreso", metricas.enProgreso, MaterialTheme.colorScheme.primary),
+        Triple("Pendientes", metricas.pendientes, MaterialTheme.colorScheme.onSurfaceVariant), Triple("Bloqueadas", metricas.bloqueadas, ColabTheme.colors.destructiveText)
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Titulo("Estado de las tareas")
@@ -160,7 +153,7 @@ private fun DistribucionTareas(metricas: MetricasProyectoDto) {
                 fila.forEach { (titulo, cantidad, color) ->
                     val porcentaje = requireNotNull(porcentajeTareas(cantidad, metricas.totalTareas))
                     TarjetaMetricas(Modifier.weight(1f)) {
-                        Text(titulo, color = Gris, style = MaterialTheme.typography.bodySmall)
+                        Text(titulo, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         Text("$cantidad · ${textoPorcentaje(porcentaje)}", color = color, fontWeight = FontWeight.Bold)
                         BarraProgreso(porcentaje, color)
                     }
@@ -175,19 +168,19 @@ private fun AvanceIntegrante(nombre: String, creador: Boolean, completadas: Long
     val porcentaje = porcentajeTareas(completadas, total)
     TarjetaMetricas {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(34.dp).background(Pista, CircleShape), contentAlignment = Alignment.Center) {
-                Text(iniciales(nombre), color = Primario, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Box(Modifier.size(34.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape), contentAlignment = Alignment.Center) {
+                Text(iniciales(nombre), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
             }
             Column(Modifier.weight(1f)) {
                 Text(nombre, fontWeight = FontWeight.SemiBold)
-                if (creador) Text("Creador", color = Primario, style = MaterialTheme.typography.bodySmall)
+                if (creador) Text("Creador", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
             }
-            if (porcentaje != null) Text(textoPorcentaje(porcentaje), color = Primario, fontWeight = FontWeight.Bold)
+            if (porcentaje != null) Text(textoPorcentaje(porcentaje), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
-        if (porcentaje == null) Text("Sin tareas asignadas", color = Gris, style = MaterialTheme.typography.bodySmall)
+        if (porcentaje == null) Text("Sin tareas asignadas", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         else {
-            Text("$completadas de $total tareas completadas", color = Gris, style = MaterialTheme.typography.bodySmall)
-            BarraProgreso(porcentaje, Primario)
+            Text("$completadas de $total tareas completadas", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            BarraProgreso(porcentaje, MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -195,11 +188,11 @@ private fun AvanceIntegrante(nombre: String, creador: Boolean, completadas: Long
 @Composable
 private fun BarraProgreso(porcentaje: Double, color: Color) {
     LinearProgressIndicator(progress = { (porcentaje / 100).toFloat().coerceIn(0f, 1f) },
-        modifier = Modifier.fillMaxWidth().height(6.dp), color = color, trackColor = Pista)
+        modifier = Modifier.fillMaxWidth().height(6.dp), color = color, trackColor = MaterialTheme.colorScheme.surfaceContainerHigh)
 }
 
 @Composable
-private fun TarjetaMetricas(modifier: Modifier = Modifier, color: Color = Color.White, contenido: @Composable ColumnScope.() -> Unit) {
+private fun TarjetaMetricas(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surface, contenido: @Composable ColumnScope.() -> Unit) {
     Card(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = color), elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = contenido)

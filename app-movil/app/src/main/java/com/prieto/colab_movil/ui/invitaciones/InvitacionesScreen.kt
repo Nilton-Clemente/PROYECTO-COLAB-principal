@@ -10,40 +10,29 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.HowToReg
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.prieto.colab_movil.data.model.InvitacionResponseDto
-import com.prieto.colab_movil.ui.components.EstadoCarga
-import com.prieto.colab_movil.ui.components.EstadoError
-import com.prieto.colab_movil.ui.components.ColabTopBar
 import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBottomBar
+import com.prieto.colab_movil.ui.components.ColabTopBar
+import com.prieto.colab_movil.ui.components.EstadoCarga
+import com.prieto.colab_movil.ui.components.EstadoError
 import com.prieto.colab_movil.ui.components.SeccionPrincipal
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 // ----------------------------------------------------
 // COLORES (misma paleta del resto de la app)
 // ----------------------------------------------------
-
-private val Fondo = Color(0xFFFAF8FF)
-private val Superficie = Color(0xFFFFFFFF)
-private val Primario = Color(0xFF3525CD)
-private val PrimarioContainer = Color(0xFF4F46E5)
-private val Lavanda = Color(0xFFE2E7FF)
-private val LavandaClara = Color(0xFFF2F3FF)
-private val TextoPrincipal = Color(0xFF131B2E)
-private val TextoSecundario = Color(0xFF64647A)
-private val Verde = Color(0xFF006C49)
-private val VerdeSuave = Color(0xFF6CF8BB)
 
 // ----------------------------------------------------
 // PANTALLA PRINCIPAL
@@ -71,7 +60,7 @@ fun InvitacionesScreen(
     var pestanaSeleccionada by remember { mutableStateOf("Pendientes") }
 
     Scaffold(
-        containerColor = Fondo,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ColabTopBar(onNotificaciones = onNotificacionesClick, onPerfil = onPerfilClick)
         },
@@ -115,14 +104,14 @@ fun InvitacionesScreen(
                                 text = "Invitaciones recibidas",
                                 fontSize = 25.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = TextoPrincipal
+                                color = MaterialTheme.colorScheme.onSurface
                             )
 
                             Text(
                                 text = "Gestiona las solicitudes de tus compañeros de TECSUP para unirte a proyectos de ingeniería.",
                                 fontSize = 14.sp,
                                 lineHeight = 21.sp,
-                                color = TextoSecundario
+                                color = ColabTheme.colors.subtleText
                             )
                         }
                     }
@@ -150,10 +139,10 @@ fun InvitacionesScreen(
                                     }
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Primario,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Lavanda,
-                                    labelColor = TextoSecundario
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = ColabTheme.colors.subtleText
                                 ),
                                 border = null
                             )
@@ -163,10 +152,10 @@ fun InvitacionesScreen(
                                 onClick = { pestanaSeleccionada = "Historial" },
                                 label = { Text("Historial / Aceptadas") },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Primario,
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Lavanda,
-                                    labelColor = TextoSecundario
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    labelColor = ColabTheme.colors.subtleText
                                 ),
                                 border = null
                             )
@@ -213,7 +202,7 @@ private fun InvitacionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Superficie),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
@@ -228,13 +217,13 @@ private fun InvitacionCard(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Lavanda),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.Folder,
                         contentDescription = null,
-                        tint = Primario,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(26.dp)
                     )
                 }
@@ -243,7 +232,7 @@ private fun InvitacionCard(
                     Text(
                         text = "Proyecto #${invitacion.proyectoId}",
                         fontSize = 12.sp,
-                        color = TextoSecundario,
+                        color = ColabTheme.colors.subtleText,
                         fontWeight = FontWeight.Medium
                     )
 
@@ -253,7 +242,7 @@ private fun InvitacionCard(
                         text = invitacion.proyectoNombre,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = TextoPrincipal,
+                        color = MaterialTheme.colorScheme.onSurface,
                         lineHeight = 20.sp
                     )
                 }
@@ -263,14 +252,14 @@ private fun InvitacionCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(LavandaClara)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     Icons.Default.Mail,
                     contentDescription = null,
-                    tint = Primario,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp)
                 )
 
@@ -279,7 +268,7 @@ private fun InvitacionCard(
                 Text(
                     text = "Has sido invitado a unirte como colaborador.",
                     fontSize = 12.sp,
-                    color = TextoSecundario
+                    color = ColabTheme.colors.subtleText
                 )
             }
 
@@ -294,7 +283,10 @@ private fun InvitacionCard(
                         .weight(1f)
                         .height(46.dp),
                     shape = RoundedCornerShape(9.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = PrimarioContainer),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ColabTheme.colors.brandAccent,
+                        contentColor = ColabTheme.colors.onBrandAccent
+                    ),
                     contentPadding = PaddingValues(horizontal = 8.dp)
                 ) {
                     Icon(
@@ -318,8 +310,8 @@ private fun InvitacionCard(
                     modifier = Modifier.height(46.dp),
                     shape = RoundedCornerShape(9.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Lavanda,
-                        contentColor = TextoSecundario
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = ColabTheme.colors.subtleText
                     ),
                     border = null,
                     contentPadding = PaddingValues(horizontal = 12.dp)
@@ -351,7 +343,7 @@ private fun EmptyInvitaciones() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Superficie),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Column(
@@ -364,13 +356,13 @@ private fun EmptyInvitaciones() {
                 modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .background(VerdeSuave),
+                    .background(ColabTheme.colors.successContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.Check,
                     contentDescription = null,
-                    tint = Verde,
+                    tint = ColabTheme.colors.success,
                     modifier = Modifier.size(30.dp)
                 )
             }
@@ -381,7 +373,7 @@ private fun EmptyInvitaciones() {
                 text = "¡Al día con tus invitaciones!",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextoPrincipal
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(Modifier.height(6.dp))
@@ -389,7 +381,7 @@ private fun EmptyInvitaciones() {
             Text(
                 text = "No tienes invitaciones pendientes por responder. Cuando un equipo de TECSUP te sume, aparecerá aquí al instante.",
                 fontSize = 12.sp,
-                color = TextoSecundario,
+                color = ColabTheme.colors.subtleText,
                 lineHeight = 18.sp
             )
         }
@@ -405,7 +397,7 @@ private fun HistorialVacio() {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Superficie),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Column(
@@ -418,13 +410,13 @@ private fun HistorialVacio() {
                 modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .background(Lavanda),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.Check,
                     contentDescription = null,
-                    tint = Primario,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(30.dp)
                 )
             }
@@ -435,7 +427,7 @@ private fun HistorialVacio() {
                 text = "Aún no hay invitaciones aceptadas",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TextoPrincipal
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(Modifier.height(6.dp))
@@ -443,7 +435,7 @@ private fun HistorialVacio() {
             Text(
                 text = "Cuando aceptes una invitación, el proyecto aparecerá en esta sección.",
                 fontSize = 12.sp,
-                color = TextoSecundario,
+                color = ColabTheme.colors.subtleText,
                 lineHeight = 18.sp
             )
         }

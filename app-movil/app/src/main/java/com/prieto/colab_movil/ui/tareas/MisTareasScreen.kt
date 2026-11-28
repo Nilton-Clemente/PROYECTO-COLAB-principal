@@ -1,10 +1,5 @@
 package com.prieto.colab_movil.ui.tareas
 
-import com.prieto.colab_movil.data.model.estadoProyecto
-import com.prieto.colab_movil.ui.proyectos.EstadoProyectoBadge
-
-import androidx.compose.ui.platform.testTag
-
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -12,26 +7,27 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,21 +38,16 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.prieto.colab_movil.data.model.TareaDetalleResponseDto
+import com.prieto.colab_movil.data.model.estadoProyecto
 import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
-import com.prieto.colab_movil.data.model.TareaDetalleResponseDto
+import com.prieto.colab_movil.ui.proyectos.EstadoProyectoBadge
+import com.prieto.colab_movil.ui.theme.ColabTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-
-private val Indigo = Color(0xFF3525CD)
-private val SurfaceBg = Color(0xFFFAF8FF)
-private val SurfaceLow = Color(0xFFF2F3FF)
-private val SurfaceContainer = Color(0xFFEAEDFF)
-private val Ink = Color(0xFF131B2E)
-private val Muted = Color(0xFF464555)
-private val Green = Color(0xFF006C49)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,24 +94,24 @@ fun MisTareasScreen(
     BackHandler(enabled = ocupado) { /* Evitar abandonar una petición en curso. */ }
 
     Scaffold(
-        containerColor = SurfaceBg,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             ColabBarraSecundaria("Mis tareas", onVolver = onBack, habilitado = !ocupado, descripcionVolver = "Volver al proyecto") {
                 IconButton(onClick = { viewModel.cargar(proyectoId) }, enabled = !ocupado) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Actualizar tareas", tint = Indigo)
+                    Icon(Icons.Default.Refresh, contentDescription = "Actualizar tareas", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         },
         bottomBar = {
             if (estado != null && !estado.activa && !estado.cerrado && estado.datos.tareas.isNotEmpty()) Surface(
-                modifier = Modifier.testTag("mis-tareas-acciones"), color = Color.White, shadowElevation = 8.dp
+                modifier = Modifier.testTag("mis-tareas-acciones"), color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp
             ) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(
                         if (estado.confirmadas) "Esperando confirmaciones del equipo"
                         else "0 de ${estado.datos.tareas.size} confirmadas",
-                        color = Muted, fontSize = 12.sp
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
                     )
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (estado.puedeSolicitarCambios) {
@@ -140,7 +131,7 @@ fun MisTareasScreen(
                             enabled = estado.puedeConfirmar,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Indigo)
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                         ) {
                             Icon(Icons.Default.Checklist, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -153,7 +144,7 @@ fun MisTareasScreen(
     ) { padding ->
         when (val state = uiState) {
             MisTareasUiState.Loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = Indigo)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
             is MisTareasUiState.Error -> Column(
                 Modifier.fillMaxSize().padding(padding).padding(24.dp),
@@ -254,25 +245,25 @@ private fun MisTareasContenido(
         item {
             Column(
                 Modifier.fillMaxWidth().background(
-                    Brush.linearGradient(listOf(SurfaceContainer, Color(0xFFF5F3FF))), RoundedCornerShape(20.dp)
+                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainer, ColabTheme.colors.taskSummaryGradientEnd)), RoundedCornerShape(20.dp)
                 ).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.Folder, null, tint = Indigo, modifier = Modifier.size(18.dp))
-                    Text(datos.proyecto.nombre, color = Indigo, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Default.Folder, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Text(datos.proyecto.nombre, color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Text("Hola, ${datos.perfil.nombre}", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                Text("Hola, ${datos.perfil.nombre}", color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                 Text(when {
                     state.cerrado -> "Consulta tus tareas y el historial de trabajo del proyecto."
                     state.activa -> "Organiza tu trabajo y registra los avances de tus tareas."
                     else -> "Revisa tus asignaciones antes de confirmar la planificación."
-                }, color = Muted, fontSize = 13.sp)
+                }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 EstadoProyectoBadge(datos.proyecto.estadoProyecto)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ResumenTareas("Asignadas", datos.tareas.size, Indigo, Modifier.weight(1f))
-                    ResumenTareas("En progreso", datos.tareas.count { it.estado == "EN_PROGRESO" }, Indigo, Modifier.weight(1f))
-                    ResumenTareas("Completadas", datos.tareas.count { it.estado == "COMPLETADA" }, Green, Modifier.weight(1f))
+                    ResumenTareas("Asignadas", datos.tareas.size, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                    ResumenTareas("En progreso", datos.tareas.count { it.estado == "EN_PROGRESO" }, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                    ResumenTareas("Completadas", datos.tareas.count { it.estado == "COMPLETADA" }, ColabTheme.colors.success, Modifier.weight(1f))
                 }
             }
         }
@@ -284,13 +275,13 @@ private fun MisTareasContenido(
                     singleLine = true, shape = RoundedCornerShape(14.dp),
                     label = { Text("Buscar en mis tareas") },
                     placeholder = { Text("Nombre, código o etapa", fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Muted) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     trailingIcon = {
                         if (busqueda.isNotEmpty()) IconButton(onClick = { busqueda = "" }) {
                             Icon(Icons.Default.Close, contentDescription = "Limpiar búsqueda")
                         }
                     },
-                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White)
+                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface)
                 )
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     if (enEjecucion) FiltroEstadoTareas.entries.forEach { opcion ->
@@ -299,7 +290,7 @@ private fun MisTareasContenido(
                             onClick = { filtroEstadoNombre = opcion.name },
                             label = { Text("${opcion.titulo} (${filtrarMisTareas(datos.tareas, "", opcion).size})", fontSize = 12.sp) },
                             shape = RoundedCornerShape(10.dp),
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Indigo, selectedLabelColor = Color.White)
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary)
                         )
                     } else {
                     FiltroTareas.entries.forEach { opcion ->
@@ -308,14 +299,14 @@ private fun MisTareasContenido(
                             onClick = { filtroNombre = opcion.name },
                             label = { Text("${opcion.titulo} (${state.tareasVisibles(opcion).size})", fontSize = 12.sp) },
                             shape = RoundedCornerShape(10.dp),
-                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Indigo, selectedLabelColor = Color.White)
+                            colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary)
                         )
                     }
                     }
                 }
             }
         }
-        if (state.ocupado) item { LinearProgressIndicator(Modifier.fillMaxWidth(), color = Indigo) }
+        if (state.ocupado) item { LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary) }
         item {
             AvisoTareas(when {
                 state.datosDesactualizados -> "No se pudo verificar el estado actual. Actualiza los datos antes de confirmar o solicitar cambios."
@@ -340,15 +331,15 @@ private fun MisTareasContenido(
         }
         if (datos.tareas.isNotEmpty()) item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(if (state.cerrado) "Historial de tareas" else "Tus asignaciones", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("${visibles.size} de ${datos.tareas.size}", color = Muted, fontSize = 12.sp)
+                Text(if (state.cerrado) "Historial de tareas" else "Tus asignaciones", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("${visibles.size} de ${datos.tareas.size}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
             }
         }
         if (datos.tareas.isNotEmpty() && visibles.isEmpty()) item {
-            Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(24.dp),
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Search, null, tint = Indigo, modifier = Modifier.size(28.dp))
-                Text(if (busqueda.isBlank()) "No hay tareas en esta categoría." else "No hay tareas que coincidan con tu búsqueda.", color = Muted)
+                Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                Text(if (busqueda.isBlank()) "No hay tareas en esta categoría." else "No hay tareas que coincidan con tu búsqueda.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { busqueda = ""; filtroNombre = FiltroTareas.TODAS.name; filtroEstadoNombre = FiltroEstadoTareas.TODAS.name }) {
                     Text("Mostrar todas las tareas")
                 }
@@ -395,10 +386,10 @@ private fun MisTareasContenido(
 
 @Composable
 private fun ResumenTareas(titulo: String, cantidad: Int, color: Color, modifier: Modifier) {
-    Column(modifier.background(Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp)).padding(10.dp),
+    Column(modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), RoundedCornerShape(12.dp)).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(cantidad.toString(), color = color, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(titulo, color = Muted, fontSize = 10.sp)
+        Text(titulo, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
     }
 }
 
@@ -414,10 +405,10 @@ private fun EtiquetaTarea(texto: String, fondo: Color, color: Color) {
 
 @Composable
 private fun AvisoTareas(texto: String) {
-    Row(Modifier.fillMaxWidth().background(SurfaceLow, RoundedCornerShape(12.dp)).padding(12.dp)) {
-        Icon(Icons.Default.Info, null, tint = Indigo, modifier = Modifier.size(20.dp))
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp)).padding(12.dp)) {
+        Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(9.dp))
-        Text(texto, color = Muted, fontSize = 12.sp)
+        Text(texto, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
     }
 }
 
@@ -434,50 +425,50 @@ private fun TareaAsignadaCard(
     onRegistrarAvance: () -> Unit
 ) {
     val colorEstado = when (tarea.estado) {
-        "COMPLETADA" -> Green
-        "BLOQUEADA" -> Color(0xFF93000A)
-        "EN_PROGRESO" -> Indigo
-        else -> Muted
+        "COMPLETADA" -> ColabTheme.colors.success
+        "BLOQUEADA" -> ColabTheme.colors.destructiveText
+        "EN_PROGRESO" -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     OutlinedCard(
         modifier = Modifier.fillMaxWidth().testTag("tarea-${tarea.id}"),
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = Color.White),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE3E5F1))
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, ColabTheme.colors.taskOutline)
     ) {
       Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("TK-${tarea.id}", color = Indigo, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            Text(tarea.etapaNombre, Modifier.weight(1f), color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("TK-${tarea.id}", color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(tarea.etapaNombre, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(tarea.nombre, color = Ink, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold)
+        Text(tarea.nombre, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             EtiquetaTarea(etiquetaEstadoTarea(tarea.estado), colorEstado.copy(alpha = 0.09f), colorEstado)
             EtiquetaTarea(tarea.prioridad?.takeIf { it.isNotBlank() } ?: "Sin prioridad",
-                if (tarea.prioridad == "ALTA") Color(0xFFFFEDEA) else SurfaceLow,
-                if (tarea.prioridad == "ALTA") Color(0xFF93000A) else Muted)
+                if (tarea.prioridad == "ALTA") ColabTheme.colors.highPriorityContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                if (tarea.prioridad == "ALTA") ColabTheme.colors.destructiveText else MaterialTheme.colorScheme.onSurfaceVariant)
             if (!activa && !cerrado) {
                 EtiquetaTarea(if (confirmada) "Asignación confirmada" else "Por confirmar",
-                    if (confirmada) Color(0xFFD8F5E8) else SurfaceContainer,
-                    if (confirmada) Green else Indigo)
+                    if (confirmada) ColabTheme.colors.finishedContainer else MaterialTheme.colorScheme.surfaceContainer,
+                    if (confirmada) ColabTheme.colors.success else MaterialTheme.colorScheme.primary)
             }
         }
         Text(tarea.descripcion?.takeIf { it.isNotBlank() } ?: "Sin descripción registrada.",
-            color = Muted, fontSize = 13.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Column(
-            Modifier.fillMaxWidth().background(SurfaceLow, RoundedCornerShape(12.dp)).padding(12.dp),
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp)).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                Icon(Icons.Default.Schedule, null, tint = Indigo, modifier = Modifier.size(17.dp))
+                Icon(Icons.Default.Schedule, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Fechas estimadas", color = Muted, fontSize = 10.sp)
-                    Text(ventanaTarea(tarea), color = Ink, fontSize = 12.sp)
+                    Text("Fechas estimadas", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Text(ventanaTarea(tarea), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                Icon(Icons.Default.Link, null, tint = Indigo, modifier = Modifier.size(17.dp))
-                Text(dependencias, color = Muted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Icon(Icons.Default.Link, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                Text(dependencias, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -486,7 +477,7 @@ private fun TareaAsignadaCard(
                 activa -> "Planificación activa"
                 confirmada -> "Asignación confirmada"
                 else -> "Por confirmar en conjunto"
-            }, Modifier.weight(1f), color = if (confirmada) Green else Muted, fontSize = 11.sp)
+            }, Modifier.weight(1f), color = if (confirmada) ColabTheme.colors.success else MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
             TextButton(onClick = onDetalles) { Text("Ver detalles", fontSize = 12.sp) }
         }
         if (cerrado) {
@@ -494,7 +485,7 @@ private fun TareaAsignadaCard(
         } else if (activa) {
             Button(onClick = onRegistrarAvance, enabled = puedeRegistrarAvance, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo)) {
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) {
                 Icon(Icons.Default.EditNote, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(5.dp))
                 Text("Registrar avance de esta tarea")

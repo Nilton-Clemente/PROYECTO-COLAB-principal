@@ -32,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -48,7 +49,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -62,30 +62,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.prieto.colab_movil.data.model.EstadoProyecto
 import com.prieto.colab_movil.data.model.IntegranteResponseDto
-import com.prieto.colab_movil.data.model.estadoProyecto
 import com.prieto.colab_movil.data.model.ProyectoResponseDto
 import com.prieto.colab_movil.data.model.TecnologiaDto
-import com.prieto.colab_movil.ui.components.ColabTopBar
+import com.prieto.colab_movil.data.model.estadoProyecto
 import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBottomBar
-import com.prieto.colab_movil.ui.components.SeccionPrincipal
+import com.prieto.colab_movil.ui.components.ColabTopBar
 import com.prieto.colab_movil.ui.components.IconoHabilidad
+import com.prieto.colab_movil.ui.components.SeccionPrincipal
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 /* ───────────── Colores (tomados del DESIGN.md) ───────────── */
-private val Surface = Color(0xFFFAF8FF)
-private val SurfaceLowest = Color(0xFFFFFFFF)
-private val SurfaceContainer = Color(0xFFEAEDFF)
-private val SurfaceDim = Color(0xFFD2D9F4)
-private val OnSurface = Color(0xFF131B2E)
-private val OnSurfaceVariant = Color(0xFF464555)
-private val Primary = Color(0xFF3525CD)
-private val OnErrorContainer = Color(0xFF93000A)
 
 /* ───────────── Modelos ───────────── */
 enum class Filtro(val estado: EstadoProyecto? = null) {
@@ -165,22 +158,22 @@ fun ProyectosScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Surface),
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = Primary)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
         is ProyectosUiState.Error -> {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Surface)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(text = state.message, color = OnSurfaceVariant, fontSize = 14.sp)
+                Text(text = state.message, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { viewModel.cargarDatos() }) {
                     Text("Reintentar")
@@ -234,15 +227,15 @@ fun ProyectosContent(
     val rolesSinVerificar = proyectos.any { it.participacion == ParticipacionProyecto.SIN_VERIFICAR }
 
     Scaffold(
-        containerColor = Surface,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            ColabTopBar(onNotificacionesClick, onPerfilClick, colorIconoNotificaciones = OnSurfaceVariant,
+            ColabTopBar(onNotificacionesClick, onPerfilClick, colorIconoNotificaciones = MaterialTheme.colorScheme.onSurfaceVariant,
                 notificacionesSinLeer = notificacionesSinLeer)
         },
         bottomBar = {
             ColabBottomBar(SeccionPrincipal.PROYECTOS, onProyectos = {},
                 onInvitaciones = onInvitacionesClick, onPerfil = onPerfilClick,
-                hayInvitaciones = hayInvitaciones, colorNoSeleccionado = OnSurfaceVariant)
+                hayInvitaciones = hayInvitaciones, colorNoSeleccionado = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     ) { padding ->
         ColabActualizar(actualizando = actualizando, habilitado = !actualizando, onActualizar = onActualizar, modifier = Modifier.padding(padding)) {
@@ -251,7 +244,7 @@ fun ProyectosContent(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (aviso != null) item { Text(aviso, color = OnErrorContainer, fontSize = 13.sp) }
+            if (aviso != null) item { Text(aviso, color = ColabTheme.colors.destructiveText, fontSize = 13.sp) }
             item { Saludo(nombre, proyectos.size, onCrearClick) }
             item {
                 OutlinedTextField(
@@ -262,7 +255,7 @@ fun ProyectosContent(
                     shape = RoundedCornerShape(14.dp),
                     label = { Text("Buscar proyectos") },
                     placeholder = { Text("Nombre, código o tecnología", fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = OnSurfaceVariant) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                     trailingIcon = {
                         if (busqueda.isNotEmpty()) IconButton(onClick = { busqueda = "" }) {
                             Icon(Icons.Outlined.Close, contentDescription = "Limpiar búsqueda")
@@ -271,8 +264,8 @@ fun ProyectosContent(
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                     colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = SurfaceLowest,
-                        focusedContainerColor = SurfaceLowest
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface
                     )
                 )
             }
@@ -283,7 +276,7 @@ fun ProyectosContent(
                 Text(
                     if (actualizando) "Verificando tu participación en los proyectos…"
                     else "Hay proyectos cuyo rol no se pudo verificar. Desliza para reintentar.",
-                    color = OnSurfaceVariant, fontSize = 13.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp
                 )
             }
             if (visibles.isEmpty()) {
@@ -300,7 +293,7 @@ fun ProyectosContent(
                             filtro != Filtro.TODOS -> "No hay proyectos con este estado"
                             else -> "No hay proyectos disponibles"
                         }
-                        Text(mensaje, color = OnSurfaceVariant, fontSize = 14.sp)
+                        Text(mensaje, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     }
                 }
             } else {
@@ -326,17 +319,17 @@ private fun Saludo(nombre: String, total: Int, onCrear: () -> Unit) {
             Text(
                 "Hola, $nombre 👋",
                 fontSize = 24.sp, lineHeight = 32.sp,
-                fontWeight = FontWeight.Bold, color = OnSurface
+                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = buildAnnotatedString {
                     append("Tienes ")
-                    withStyle(SpanStyle(color = Primary, fontWeight = FontWeight.SemiBold)) {
+                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)) {
                         append("$total proyectos")
                     }
                     append(" vinculados a este ciclo")
                 },
-                fontSize = 12.sp, color = OnSurfaceVariant
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(Modifier.width(8.dp))
@@ -344,14 +337,14 @@ private fun Saludo(nombre: String, total: Int, onCrear: () -> Unit) {
             modifier = Modifier
                 .shadow(4.dp, RoundedCornerShape(12.dp))
                 .clip(RoundedCornerShape(12.dp))
-                .background(Primary)
+                .background(MaterialTheme.colorScheme.primary)
                 .clickable(onClick = onCrear)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Icon(Icons.Outlined.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
-            Text("Crear", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Outlined.Add, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
+            Text("Crear", color = MaterialTheme.colorScheme.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -365,7 +358,7 @@ private fun FiltrosRow(seleccionado: Filtro, conteos: Map<Filtro, Int>, onSelect
                 modifier = Modifier
                     .clip(CircleShape)
                     .testTag("estado-${f.name}")
-                    .background(if (activo) Primary else SurfaceContainer)
+                    .background(if (activo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer)
                     .clickable { onSelect(f) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -373,18 +366,18 @@ private fun FiltrosRow(seleccionado: Filtro, conteos: Map<Filtro, Int>, onSelect
             ) {
                 Text(
                     f.label, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-                    color = if (activo) Color.White else OnSurfaceVariant
+                    color = if (activo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(if (activo) Color.White.copy(alpha = 0.2f) else SurfaceDim)
+                        .background(if (activo) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceDim)
                         .padding(horizontal = 6.dp, vertical = 1.dp)
                 ) {
                     Text(
                         "${conteos[f] ?: 0}", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                         fontFamily = FontFamily.Monospace,
-                        color = if (activo) Color.White else OnSurfaceVariant
+                        color = if (activo) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -401,7 +394,7 @@ private fun ProyectoCard(p: Proyecto, onClick: () -> Unit) {
             .testTag("proyecto-${p.id}")
             .shadow(2.dp, RoundedCornerShape(12.dp))
             .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceLowest)
+            .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -409,7 +402,7 @@ private fun ProyectoCard(p: Proyecto, onClick: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 p.codigo, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                fontFamily = FontFamily.Monospace, color = OnSurfaceVariant
+                fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             FlowRow(
                 modifier = Modifier.fillMaxWidth().testTag("etiquetas-proyecto-${p.id}"),
@@ -423,15 +416,15 @@ private fun ProyectoCard(p: Proyecto, onClick: () -> Unit) {
                         .testTag("rol-proyecto-${p.id}")
                         .clip(RoundedCornerShape(18.dp))
                         .background(when (p.participacion) {
-                            ParticipacionProyecto.CREADOR -> Color(0xFFE2DFFF)
-                            ParticipacionProyecto.PARTICIPANTE -> Color(0xFFD8F3E5)
-                            ParticipacionProyecto.SIN_VERIFICAR -> SurfaceContainer
+                            ParticipacionProyecto.CREADOR -> MaterialTheme.colorScheme.primaryContainer
+                            ParticipacionProyecto.PARTICIPANTE -> ColabTheme.colors.participantContainer
+                            ParticipacionProyecto.SIN_VERIFICAR -> MaterialTheme.colorScheme.surfaceContainer
                         })
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     color = when (p.participacion) {
-                        ParticipacionProyecto.CREADOR -> Primary
-                        ParticipacionProyecto.PARTICIPANTE -> Color(0xFF195C3D)
-                        ParticipacionProyecto.SIN_VERIFICAR -> OnSurfaceVariant
+                        ParticipacionProyecto.CREADOR -> MaterialTheme.colorScheme.primary
+                        ParticipacionProyecto.PARTICIPANTE -> ColabTheme.colors.participantText
+                        ParticipacionProyecto.SIN_VERIFICAR -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
@@ -439,9 +432,9 @@ private fun ProyectoCard(p: Proyecto, onClick: () -> Unit) {
             }
             Text(
                 p.titulo, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold,
-                color = OnSurface, maxLines = 2, overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            p.descripcion?.let { Text(it, color = OnSurfaceVariant, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            p.descripcion?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
 
         FlowRow(
@@ -476,7 +469,7 @@ private fun IconoTecnologia(tecnologia: TecnologiaDto) {
         modifier = Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(SurfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .clearAndSetSemantics { contentDescription = "Tecnología: ${tecnologia.nombre}" },
         contentAlignment = Alignment.Center
     ) {
@@ -491,14 +484,14 @@ private fun AvatarIntegranteProyecto(integrante: IntegranteResponseDto) {
         modifier = Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(if (creador) Color(0xFFE2DFFF) else SurfaceContainer)
+            .background(if (creador) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer)
             .clearAndSetSemantics {
                 contentDescription = "${if (creador) "Creador" else "Integrante"}: ${integrante.nombre}"
             },
         contentAlignment = Alignment.Center
     ) {
         Text(iniciales(integrante.nombre), fontSize = 11.sp, fontWeight = FontWeight.Bold,
-            color = if (creador) Primary else OnSurfaceVariant)
+            color = if (creador) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -507,16 +500,13 @@ private fun FechaEntrega(fecha: String?) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(SurfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Icon(Icons.Outlined.Event, null, tint = Primary, modifier = Modifier.size(16.dp))
-        Text("Entrega: ${fecha ?: "Por definir"}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = OnSurfaceVariant)
+        Icon(Icons.Outlined.Event, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+        Text("Entrega: ${fecha ?: "Por definir"}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-
-
 

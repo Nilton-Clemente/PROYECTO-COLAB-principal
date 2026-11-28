@@ -10,7 +10,6 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,11 +22,7 @@ import com.prieto.colab_movil.data.model.NotificacionResponseDto
 import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
 import com.prieto.colab_movil.ui.components.EstadoCarga
-
-private val Fondo = Color(0xFFFAF8FF)
-private val Primario = Color(0xFF3525CD)
-private val Texto = Color(0xFF131B2E)
-private val Secundario = Color(0xFF464555)
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @Composable
 fun NotificacionesScreen(
@@ -44,7 +39,7 @@ fun NotificacionesScreen(
         onDispose { lifecycle.removeObserver(observer) }
     }
     Scaffold(
-        containerColor = Fondo,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = { ColabBarraSecundaria("Notificaciones", onBack) }
     ) { padding ->
         when (val estado = uiState) {
@@ -53,7 +48,7 @@ fun NotificacionesScreen(
                 Modifier.fillMaxSize().padding(padding).padding(24.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(estado.mensaje, color = Secundario)
+                Text(estado.mensaje, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = viewModel::cargar) { Text("Reintentar") }
             }
             is NotificacionesUiState.Success -> ColabActualizar(
@@ -97,8 +92,8 @@ internal fun NotificacionesContent(
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Tu bandeja", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Texto)
-                    Text("${estado.noLeidas} sin leer", color = Primario, fontWeight = FontWeight.SemiBold)
+                    Text("Tu bandeja", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("${estado.noLeidas} sin leer", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                 }
                 TextButton(
                     onClick = { confirmarEliminacion = true },
@@ -112,12 +107,12 @@ internal fun NotificacionesContent(
             }
             Text(
                 "Aquí recibes las solicitudes de cambios de tus integrantes y los avisos de tus proyectos.",
-                color = Secundario, fontSize = 14.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp
             )
         }
         estado.aviso?.let { aviso -> item { Text(aviso, color = MaterialTheme.colorScheme.error) } }
         if (estado.notificaciones.isEmpty()) item {
-            Text("Todavía no tienes notificaciones.", Modifier.padding(vertical = 32.dp), color = Secundario)
+            Text("Todavía no tienes notificaciones.", Modifier.padding(vertical = 32.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         items(estado.notificaciones, key = { it.id }) { notificacion ->
             NotificacionCard(
@@ -139,7 +134,7 @@ private fun NotificacionCard(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().testTag("notificacion-${notificacion.id}")
-            .background(if (notificacion.leida) Color.White else Color(0xFFEEF0FF), RoundedCornerShape(16.dp))
+            .background(if (notificacion.leida) MaterialTheme.colorScheme.surface else ColabTheme.colors.unreadNotification, RoundedCornerShape(16.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -151,7 +146,7 @@ private fun NotificacionCard(
                 "CAMBIO_RESPONSABLE" -> "Cambio de responsable"
                 "DESBLOQUEO" -> "Tarea desbloqueada"
                 else -> "Aviso del proyecto"
-            }, color = Primario, fontWeight = FontWeight.Bold
+            }, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold
         )
         val nombreProyecto = notificacion.proyectoNombre?.takeIf { it.isNotBlank() }
         val codigoProyecto = notificacion.proyectoCodigo?.takeIf { it.isNotBlank() }
@@ -160,13 +155,13 @@ private fun NotificacionCard(
             listOfNotNull(nombreProyecto, codigoProyecto).joinToString(" · ")
                 .ifEmpty { "Proyecto no identificado" },
             modifier = Modifier.testTag("notificacion-proyecto-${notificacion.id}"),
-            color = Texto, fontWeight = FontWeight.SemiBold, fontSize = 14.sp
+            color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 14.sp
         )
-        Text(if (notificacion.leida) "Leída" else "Sin leer", color = Secundario, fontSize = 12.sp)
-        Text(notificacion.mensaje, color = Texto, fontSize = 15.sp, lineHeight = 22.sp)
+        Text(if (notificacion.leida) "Leída" else "Sin leer", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text(notificacion.mensaje, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, lineHeight = 22.sp)
         notificacion.fechaCreacion?.let {
             // El backend devuelve fecha local sin zona: mostrarla sin inventar conversiones horarias.
-            Text(it.replace('T', ' '), color = Secundario, fontSize = 12.sp)
+            Text(it.replace('T', ' '), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
         if (!notificacion.leida) TextButton(
             onClick = onMarcarLeida, enabled = habilitado,

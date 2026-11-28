@@ -23,8 +23,8 @@ import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
@@ -39,6 +39,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,29 +63,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
 import com.prieto.colab_movil.data.model.IntegranteResponseDto
 import com.prieto.colab_movil.data.model.PlanificacionResponseDto
 import com.prieto.colab_movil.data.model.ProyectoResponseDto
-
-// -----------------------------------------------------------------------------
-// Colores tomados del DESIGN.md
-// -----------------------------------------------------------------------------
-private val AppBackground = Color(0xFFFAF8FF)
-private val AppSurface = Color(0xFFFFFFFF)
-private val SurfaceLow = Color(0xFFF2F3FF)
-private val SurfaceContainer = Color(0xFFEAEDFF)
-private val SurfaceHigh = Color(0xFFE2E7FF)
-private val SurfaceHighest = Color(0xFFDAE2FD)
-private val Primary = Color(0xFF3525CD)
-private val PrimaryFixed = Color(0xFFE2DFFF)
-private val OnSurface = Color(0xFF131B2E)
-private val OnSurfaceVariant = Color(0xFF464555)
-private val Outline = Color(0xFF777587)
-private val SecondaryContainer = Color(0xFF6CF8BB)
-private val OnSecondaryContainer = Color(0xFF00714D)
-private val ErrorContainer = Color(0xFFFFDAD6)
-private val ErrorText = Color(0xFF93000A)
+import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 // -----------------------------------------------------------------------------
 // Modelos de UI (derivados de los DTO del backend, sin datos estáticos)
@@ -231,7 +214,7 @@ fun PlanificacionScreen(
     }
 
     Scaffold(
-        containerColor = AppBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ColabBarraSecundaria("Planificación", onVolver = onBack)
         }
@@ -245,7 +228,7 @@ fun PlanificacionScreen(
                 is PlanificacionUiState.Loading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = Primary
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 is PlanificacionUiState.Generating, is PlanificacionUiState.CheckingGeneration -> {
@@ -253,19 +236,19 @@ fun PlanificacionScreen(
                         modifier = Modifier.align(Alignment.Center),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        CircularProgressIndicator(color = Primary)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.height(16.dp))
                         Text(
                             if (state is PlanificacionUiState.Generating) "Generando planificación con IA…"
                             else "Comprobando el resultado de la generación…",
-                            color = OnSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 14.sp
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
                             "La IA puede tardar unos minutos. No necesitas volver a generar.",
                             modifier = Modifier.padding(horizontal = 24.dp),
-                            color = OnSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center
                         )
@@ -277,9 +260,9 @@ fun PlanificacionScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Text("Generación pendiente de confirmar", color = OnSurface, fontWeight = FontWeight.Bold)
+                        Text("Generación pendiente de confirmar", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(12.dp))
-                        Text(state.message, color = OnSurfaceVariant, textAlign = TextAlign.Center)
+                        Text(state.message, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = { viewModel.consultarResultado(proyectoId) }) { Text("Consultar resultado") }
                         TextButton(onClick = onBack) { Text("Volver al proyecto") }
@@ -325,7 +308,7 @@ private fun ErrorPlanificacion(
     ) {
         Text(
             "No se pudo completar la operación",
-            color = OnSurface,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
@@ -333,20 +316,20 @@ private fun ErrorPlanificacion(
         Spacer(Modifier.height(8.dp))
         Text(
             message,
-            color = ErrorText,
+            color = ColabTheme.colors.destructiveText,
             fontSize = 14.sp,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(20.dp))
         Button(
             onClick = onRetry,
-            colors = ButtonDefaults.buttonColors(containerColor = Primary)
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             Text("Reintentar")
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onBack) {
-            Text("Volver", color = Primary)
+            Text("Volver", color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -398,19 +381,19 @@ private fun PlanificacionContenido(
                 onClick = { assigneeMenuExpanded = true },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = AppSurface,
+                color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 1.dp
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Group, contentDescription = null, tint = Outline)
+                    Icon(Icons.Default.Group, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "Responsable: $selectedAssignee",
                         modifier = Modifier.weight(1f),
-                        color = OnSurface,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 13.sp
                     )
                     Icon(Icons.Default.ExpandMore, contentDescription = null)
@@ -443,7 +426,7 @@ private fun PlanificacionContenido(
         if (phase == null) {
             Text(
                 text = "No hay etapas disponibles en esta planificación.",
-                color = OnSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 20.dp)
             )
         } else {
@@ -455,23 +438,23 @@ private fun PlanificacionContenido(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         phase.name,
-                        color = OnSurface,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "Fase ${selectedPhaseIndex + 1} de ${phases.size}",
-                        color = OnSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
 
-                Surface(shape = RoundedCornerShape(50), color = SurfaceHighest) {
+                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                     Text(
                         "${phase.tasks.size} tareas",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        color = Primary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -481,7 +464,7 @@ private fun PlanificacionContenido(
             if (visibleTasks.isEmpty()) {
                 Text(
                     text = "No hay tareas que coincidan con los filtros seleccionados.",
-                    color = OnSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 20.dp)
                 )
             } else {
@@ -505,7 +488,7 @@ private fun ProjectHeader(
     onEditar: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Surface(color = SecondaryContainer, shape = RoundedCornerShape(50)) {
+        Surface(color = ColabTheme.colors.successContainer, shape = RoundedCornerShape(50)) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -513,13 +496,13 @@ private fun ProjectHeader(
                 Icon(
                     Icons.Default.CheckCircle,
                     contentDescription = null,
-                    tint = OnSecondaryContainer,
+                    tint = ColabTheme.colors.onSuccessContainer,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     estadoPlanLabel(planificacion.estado),
-                    color = OnSecondaryContainer,
+                    color = ColabTheme.colors.onSuccessContainer,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -534,7 +517,7 @@ private fun ProjectHeader(
             Text(
                 "Plan Maestro: ${proyecto?.nombre ?: "Proyecto"}",
                 modifier = Modifier.weight(1f),
-                color = OnSurface,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 24.sp,
                 lineHeight = 31.sp,
                 fontWeight = FontWeight.Bold
@@ -544,7 +527,7 @@ private fun ProjectHeader(
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = "Editar planificación",
-                        tint = Primary
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -552,7 +535,7 @@ private fun ProjectHeader(
 
         Text(
             proyecto?.descripcion ?: "Desglose estructurado en fases de entrega técnica.",
-            color = OnSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp,
             lineHeight = 20.sp
         )
@@ -580,7 +563,7 @@ private fun ProjectMetrics(allTasks: List<ProjectTask>, phasesCount: Int) {
                     Card(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = AppSurface),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Row(
@@ -591,22 +574,22 @@ private fun ProjectMetrics(allTasks: List<ProjectTask>, phasesCount: Int) {
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(PrimaryFixed),
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(icon, contentDescription = null, tint = Primary)
+                                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             }
                             Spacer(Modifier.width(9.dp))
                             Column {
                                 Text(
                                     label,
-                                    color = OnSurfaceVariant,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
                                     value,
-                                    color = OnSurface,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -652,8 +635,8 @@ private fun StatusFilters(
                 onClick = { onFilterSelected(status) },
                 label = { Text("$label ($count)", fontSize = 11.sp) },
                 colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Primary,
-                    selectedLabelColor = Color.White
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
@@ -674,7 +657,7 @@ private fun PhaseSelector(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(SurfaceHigh)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .horizontalScroll(rememberScrollState())
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -686,7 +669,7 @@ private fun PhaseSelector(
                 onClick = { onPhaseSelected(index) },
                 modifier = Modifier.width(112.dp),
                 shape = RoundedCornerShape(9.dp),
-                color = if (selected) AppSurface else Color.Transparent,
+                color = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
                 shadowElevation = if (selected) 1.dp else 0.dp
             ) {
                 Column(
@@ -695,13 +678,13 @@ private fun PhaseSelector(
                 ) {
                     Text(
                         "Fase ${index + 1}",
-                        color = if (selected) Primary else OnSurfaceVariant,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         phase.duration,
-                        color = Outline,
+                        color = MaterialTheme.colorScheme.outline,
                         fontSize = 10.sp
                     )
                 }
@@ -718,7 +701,7 @@ private fun TaskCard(task: ProjectTask) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = AppSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
@@ -732,7 +715,7 @@ private fun TaskCard(task: ProjectTask) {
             ) {
                 Text(
                     task.id,
-                    color = Outline,
+                    color = MaterialTheme.colorScheme.outline,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -742,20 +725,20 @@ private fun TaskCard(task: ProjectTask) {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
                     task.title,
-                    color = OnSurface,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = 20.sp
                 )
                 Text(
                     task.description,
-                    color = OnSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp,
                     lineHeight = 18.sp
                 )
             }
 
-            Surface(color = SurfaceLow, shape = RoundedCornerShape(8.dp)) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(8.dp)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -765,13 +748,13 @@ private fun TaskCard(task: ProjectTask) {
                     Icon(
                         Icons.Default.CalendarToday,
                         contentDescription = null,
-                        tint = Primary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(15.dp)
                     )
                     Spacer(Modifier.width(7.dp))
                     Text(
                         "${task.startDate} • ${task.duration}",
-                        color = OnSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp
                     )
                 }
@@ -781,7 +764,7 @@ private fun TaskCard(task: ProjectTask) {
                 Text(
                     if (task.dependencies.isEmpty()) "Sin dependencias previas"
                     else "Depende de: ${task.dependencies.joinToString(", ")}",
-                    color = if (task.dependencies.isEmpty()) Outline else Primary,
+                    color = if (task.dependencies.isEmpty()) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
                     fontSize = 11.sp,
                     fontWeight = if (task.dependencies.isEmpty()) FontWeight.Normal else FontWeight.Medium
                 )
@@ -801,12 +784,12 @@ private fun TaskCard(task: ProjectTask) {
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
-                            .background(PrimaryFixed),
+                            .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             task.initials,
-                            color = Primary,
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -814,7 +797,7 @@ private fun TaskCard(task: ProjectTask) {
 
                     Text(
                         task.assignee,
-                        color = OnSurface,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -833,9 +816,9 @@ private fun TaskCard(task: ProjectTask) {
 @Composable
 private fun PriorityBadge(priority: TaskPriority) {
     val (background, foreground) = when (priority) {
-        TaskPriority.LOW -> SecondaryContainer to OnSecondaryContainer
-        TaskPriority.MEDIUM -> SurfaceHigh to OnSurfaceVariant
-        TaskPriority.HIGH -> ErrorContainer to ErrorText
+        TaskPriority.LOW -> ColabTheme.colors.successContainer to ColabTheme.colors.onSuccessContainer
+        TaskPriority.MEDIUM -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
+        TaskPriority.HIGH -> MaterialTheme.colorScheme.errorContainer to ColabTheme.colors.destructiveText
     }
 
     Surface(color = background, shape = RoundedCornerShape(50)) {
@@ -852,10 +835,10 @@ private fun PriorityBadge(priority: TaskPriority) {
 @Composable
 private fun StatusBadge(status: TaskStatus) {
     val (background, foreground) = when (status) {
-        TaskStatus.COMPLETED -> SecondaryContainer to OnSecondaryContainer
-        TaskStatus.IN_PROGRESS -> PrimaryFixed to Primary
-        TaskStatus.PENDING -> SurfaceHigh to OnSurfaceVariant
-        TaskStatus.BLOCKED -> ErrorContainer to ErrorText
+        TaskStatus.COMPLETED -> ColabTheme.colors.successContainer to ColabTheme.colors.onSuccessContainer
+        TaskStatus.IN_PROGRESS -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.primary
+        TaskStatus.PENDING -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurfaceVariant
+        TaskStatus.BLOCKED -> MaterialTheme.colorScheme.errorContainer to ColabTheme.colors.destructiveText
     }
 
     Surface(color = background, shape = RoundedCornerShape(50)) {
