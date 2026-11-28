@@ -72,7 +72,6 @@ fun MisTareasScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val snackbar = remember { SnackbarHostState() }
     var confirmarTodas by rememberSaveable(proyectoId) { mutableStateOf(false) }
-    var seleccionarTarea by rememberSaveable(proyectoId) { mutableStateOf(false) }
     var pedirCambios by rememberSaveable(proyectoId) { mutableStateOf(false) }
     var borradorSolicitud by rememberSaveable(proyectoId) { mutableStateOf("") }
 
@@ -114,18 +113,17 @@ fun MisTareasScreen(
             }
         },
         bottomBar = {
-            if (estado != null && !estado.cerrado && estado.datos.tareas.isNotEmpty()) Surface(color = Color.White, shadowElevation = 8.dp) {
+            if (estado != null && !estado.activa && !estado.cerrado && estado.datos.tareas.isNotEmpty()) Surface(
+                modifier = Modifier.testTag("mis-tareas-acciones"), color = Color.White, shadowElevation = 8.dp
+            ) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    if (estado.datos.tareas.isNotEmpty()) {
-                        Text(
-                            if (estado.activa) "Planificación activa · ${estado.datos.tareas.size} tareas asignadas"
-                            else if (estado.confirmadas) "Esperando confirmaciones del equipo"
-                            else "0 de ${estado.datos.tareas.size} confirmadas",
-                            color = Muted, fontSize = 12.sp
-                        )
-                    }
+                    Text(
+                        if (estado.confirmadas) "Esperando confirmaciones del equipo"
+                        else "0 de ${estado.datos.tareas.size} confirmadas",
+                        color = Muted, fontSize = 12.sp
+                    )
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (!estado.activa && estado.puedeSolicitarCambios) {
+                        if (estado.puedeSolicitarCambios) {
                             OutlinedButton(
                                 onClick = { pedirCambios = true },
                                 enabled = !ocupado,
@@ -138,17 +136,15 @@ fun MisTareasScreen(
                             }
                         }
                         Button(
-                            onClick = {
-                                if (estado.activa) seleccionarTarea = true else confirmarTodas = true
-                            },
-                            enabled = if (estado.activa) estado.puedeRegistrarAvance else estado.puedeConfirmar,
+                            onClick = { confirmarTodas = true },
+                            enabled = estado.puedeConfirmar,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Indigo)
                         ) {
                             Icon(Icons.Default.Checklist, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (estado.activa) "Registrar avance" else "Confirmar todas", fontSize = 12.sp)
+                            Text("Confirmar todas", fontSize = 12.sp)
                         }
                     }
                 }
@@ -177,22 +173,6 @@ fun MisTareasScreen(
         }
     }
 
-    if (seleccionarTarea && estado?.activa == true) {
-        AlertDialog(
-            onDismissRequest = { seleccionarTarea = false },
-            title = { Text("Selecciona una tarea") },
-            text = {
-                LazyColumn(Modifier.heightIn(max = 350.dp)) {
-                    items(estado.datos.tareas, key = { it.id }) { tarea ->
-                        TextButton(onClick = { seleccionarTarea = false; onRegistrarAvance(tarea.id) }, enabled = estado.puedeRegistrarAvance) {
-                            Text("TK-${tarea.id} · ${tarea.nombre}")
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { seleccionarTarea = false }) { Text("Cerrar") } }
-        )
-    }
     if (confirmarTodas && estado != null && !estado.activa && !estado.cerrado) {
         AlertDialog(
             onDismissRequest = { confirmarTodas = false },

@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,11 +36,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-private val AvancePrimary = Color(0xFF3525CD)
+private val AvancePrimary = Color(0xFFA5A3B9)
 private val AvanceBackground = Color(0xFFFAF8FF)
-private val AvanceContainer = Color(0xFFEAEDFF)
+private val AvanceContainer = Color(0xFF7171CC)
 private val AvanceInk = Color(0xFF131B2E)
 private val AvanceMuted = Color(0xFF464555)
+private val AvanceUsuarioFondo = Color(0xFFEAEDFF)
+private val AvanceUsuarioAvatar = Color(0xFF3525CD)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -177,16 +181,20 @@ fun RegistrarAvanceScreen(
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     fila.forEach { opcion ->
                                         val seleccionada = opcion.name == datos.tarea.estado
+                                        val colores = coloresEstadoTarea(opcion, seleccionada)
                                         Surface(
                                             onClick = { nuevoEstado = opcion.name },
                                             enabled = state.puedeGestionar && opcion in state.transiciones,
-                                            color = if (seleccionada) AvanceContainer else Color(0xFFF2F3FF),
+                                            color = colores.fondo,
+                                            contentColor = colores.texto,
                                             shape = RoundedCornerShape(12.dp),
                                             modifier = Modifier.weight(1f).heightIn(min = 72.dp)
+                                                .testTag("estado-tarea-${opcion.name}")
+                                                .semantics { selected = seleccionada }
                                         ) {
                                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                Text(opcion.titulo, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                                Text(opcion.subtitulo, color = AvanceMuted, fontSize = 10.sp)
+                                                Text(opcion.titulo, color = colores.texto, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                                Text(opcion.subtitulo, color = colores.texto, fontSize = 10.sp)
                                             }
                                         }
                                     }
@@ -231,8 +239,8 @@ fun RegistrarAvanceScreen(
                         }
                     }
                     if (!state.cerrado) item {
-                        Row(Modifier.fillMaxWidth().background(AvanceContainer, RoundedCornerShape(14.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Surface(color = AvancePrimary, shape = CircleShape) {
+                        Row(Modifier.fillMaxWidth().testTag("avance-usuario").background(AvanceUsuarioFondo, RoundedCornerShape(14.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(color = AvanceUsuarioAvatar, shape = CircleShape, modifier = Modifier.testTag("avance-usuario-avatar")) {
                                 Text(datos.perfil.nombre.split(" ").mapNotNull { it.firstOrNull() }.take(2).joinToString("").uppercase(), Modifier.padding(12.dp), color = Color.White)
                             }
                             Spacer(Modifier.width(10.dp))

@@ -133,9 +133,13 @@ class MisTareasScreenTest {
     }
 
     @Test
-    fun planificacionActivaSustituyeConfirmacionYAbreLaTareaSeleccionada() {
+    fun planificacionActivaSoloPermiteRegistrarAvanceDesdeCadaTarea() {
         val repository = RepositorioPrueba()
-        repository.datos = repository.datos.copy(planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"))
+        val primeraTarea = repository.datos.tareas.single()
+        repository.datos = repository.datos.copy(
+            planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"),
+            tareas = listOf(primeraTarea, primeraTarea.copy(id = 22, nombre = "Pruebas de matrícula"))
+        )
         val vm = MisTareasViewModel(repository)
         var seleccionada: Long? = null
         compose.setContent {
@@ -143,25 +147,62 @@ class MisTareasScreenTest {
                 MisTareasScreen(7, {}, vm, onRegistrarAvance = { seleccionada = it })
             }
         }
+        compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
         compose.onNodeWithText("Confirmar todas").assertDoesNotExist()
-        compose.onNodeWithText("Registrar avance").assertIsEnabled().performClick()
-        compose.onNodeWithText("Selecciona una tarea").assertIsDisplayed()
-        compose.onNodeWithText("TK-21 · API de matrícula").performClick()
-        compose.runOnIdle { assertEquals(21L, seleccionada); assertEquals(0, repository.confirmaciones) }
+        compose.onNodeWithText("Solicitar cambios").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
+        listOf(21L, 22L).forEach { id ->
+            val boton = hasText("Registrar avance de esta tarea") and hasAnyAncestor(hasTestTag("tarea-$id"))
+            compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(boton)
+            compose.onNode(boton).assertIsDisplayed().assertIsEnabled().performClick()
+            compose.onNodeWithText("Selecciona una tarea").assertDoesNotExist()
+            compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
+            compose.runOnIdle { assertEquals(id, seleccionada); assertEquals(0, repository.confirmaciones) }
+        }
     }
 
     @Test
-    fun recargarDetectaActivacionDelEquipoYCambiaElBoton() {
+    fun recargarDetectaActivacionDelEquipoYRetiraLaBarraFija() {
         val repository = RepositorioPrueba()
         val vm = mostrar(repository)
-        compose.onNodeWithText("Confirmar todas").assertExists()
+        compose.onNodeWithTag("mis-tareas-acciones").assertIsDisplayed()
+        compose.onNodeWithText("Confirmar todas").assertIsEnabled()
+        compose.onNodeWithText("Solicitar cambios").assertIsEnabled()
         compose.runOnIdle {
             repository.datos = repository.datos.copy(planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"))
         }
         compose.runOnIdle { vm.cargar(7) }
+        compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
         compose.onNodeWithText("Confirmar todas").assertDoesNotExist()
-        compose.onNodeWithText("Registrar avance").assertIsEnabled()
+        compose.onNodeWithText("Solicitar cambios").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
         compose.onNodeWithText("Por confirmar (1)").assertDoesNotExist()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Registrar avance de esta tarea"))
+        compose.onNodeWithText("Registrar avance de esta tarea").assertIsDisplayed().assertIsEnabled()
+    }
+
+    @Test
+    fun propuestaConservaAccionesFijasAlDesplazarLasTareas() {
+        mostrar()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Ver detalles"))
+        compose.onNodeWithTag("mis-tareas-acciones").assertIsDisplayed()
+        compose.onNodeWithText("Confirmar todas").assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText("Solicitar cambios").assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance de esta tarea").assertDoesNotExist()
+    }
+
+    @Test
+    fun errorDeRecargaBloqueaAvanceDeLaTareaHastaActualizar() {
+        val repository = RepositorioPrueba()
+        repository.datos = repository.datos.copy(planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"))
+        val vm = mostrar(repository)
+        compose.runOnIdle { repository.fallarCarga = true; vm.cargar(7) }
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Registrar avance de esta tarea"))
+        compose.onNodeWithText("Registrar avance de esta tarea").assertIsNotEnabled()
+        compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
+        compose.runOnIdle { repository.fallarCarga = false; vm.cargar(7) }
+        compose.onNodeWithText("Registrar avance de esta tarea").assertIsEnabled()
     }
 
     @Test
