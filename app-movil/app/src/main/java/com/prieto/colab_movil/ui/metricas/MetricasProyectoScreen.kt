@@ -23,8 +23,8 @@ import com.prieto.colab_movil.data.model.estadoProyecto
 import com.prieto.colab_movil.data.repository.MetricasProyectoDatos
 import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
-import com.prieto.colab_movil.ui.proyectos.EstadoProyectoBadge
-import com.prieto.colab_movil.ui.proyectos.iniciales
+import com.prieto.colab_movil.ui.proyectos.compartido.EstadoProyectoBadge
+import com.prieto.colab_movil.ui.proyectos.compartido.iniciales
 import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @Composable

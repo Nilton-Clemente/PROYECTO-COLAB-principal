@@ -7,7 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.prieto.colab_movil.data.model.NotificacionResponseDto
 import com.prieto.colab_movil.data.repository.NotificacionesRepository
-import com.prieto.colab_movil.ui.proyectos.ProyectosContent
+import com.prieto.colab_movil.ui.proyectos.listado.ProyectosContent
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
 import org.junit.Rule

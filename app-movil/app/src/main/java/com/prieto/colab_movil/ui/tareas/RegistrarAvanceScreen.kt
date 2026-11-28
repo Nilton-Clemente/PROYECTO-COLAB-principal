@@ -30,7 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.prieto.colab_movil.data.model.estadoProyecto
 import com.prieto.colab_movil.ui.components.ColabActualizar
 import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
-import com.prieto.colab_movil.ui.proyectos.EstadoProyectoBadge
+import com.prieto.colab_movil.ui.proyectos.compartido.EstadoProyectoBadge
 import com.prieto.colab_movil.ui.theme.ColabTheme
 import java.text.SimpleDateFormat
 import java.util.Locale

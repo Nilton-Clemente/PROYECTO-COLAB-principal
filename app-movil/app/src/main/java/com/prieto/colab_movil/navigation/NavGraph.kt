@@ -18,10 +18,10 @@ import com.prieto.colab_movil.ui.perfil.PerfilScreen
 import com.prieto.colab_movil.ui.perfil.CatalogoScreen
 import com.prieto.colab_movil.ui.planificacion.PlanificacionScreen
 import com.prieto.colab_movil.ui.planificacion.EditarPlanificacionScreen
-import com.prieto.colab_movil.ui.proyectos.CrearProyectoScreen
-import com.prieto.colab_movil.ui.proyectos.DetalleProyectoScreen
-import com.prieto.colab_movil.ui.proyectos.EditarProyectoScreen
-import com.prieto.colab_movil.ui.proyectos.ProyectosScreen
+import com.prieto.colab_movil.ui.proyectos.formulario.CrearProyectoScreen
+import com.prieto.colab_movil.ui.proyectos.detalle.DetalleProyectoScreen
+import com.prieto.colab_movil.ui.proyectos.formulario.EditarProyectoScreen
+import com.prieto.colab_movil.ui.proyectos.listado.ProyectosScreen
 import com.prieto.colab_movil.ui.register.RegisterScreen
 import com.prieto.colab_movil.ui.tareas.MisTareasScreen
 import com.prieto.colab_movil.ui.tareas.RegistrarAvanceScreen

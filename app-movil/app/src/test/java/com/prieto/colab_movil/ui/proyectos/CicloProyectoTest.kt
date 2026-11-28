@@ -6,6 +6,9 @@ import com.prieto.colab_movil.data.model.ProyectoResponseDto
 import com.prieto.colab_movil.data.model.estadoProyecto
 import org.junit.Assert.*
 import org.junit.Test
+import com.prieto.colab_movil.ui.proyectos.compartido.AccionProyecto
+import com.prieto.colab_movil.ui.proyectos.detalle.DetalleProyectoUiState
+import com.prieto.colab_movil.ui.proyectos.listado.Filtro
 
 class CicloProyectoTest {
     private val dto = Gson().fromJson("""{"id":7,"nombre":"Proyecto"}""", ProyectoResponseDto::class.java)

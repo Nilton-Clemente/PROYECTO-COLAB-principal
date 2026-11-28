@@ -17,6 +17,15 @@ import org.junit.runner.RunWith
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
 import retrofit2.Response
+import com.prieto.colab_movil.ui.proyectos.compartido.AccionProyecto
+import com.prieto.colab_movil.ui.proyectos.detalle.DetalleProyectoScreen
+import com.prieto.colab_movil.ui.proyectos.detalle.DetalleProyectoUiState
+import com.prieto.colab_movil.ui.proyectos.detalle.DetalleProyectoViewModel
+import com.prieto.colab_movil.ui.proyectos.listado.Proyecto
+import com.prieto.colab_movil.ui.proyectos.listado.ProyectosContent
+import com.prieto.colab_movil.ui.proyectos.listado.ProyectosScreen
+import com.prieto.colab_movil.ui.proyectos.listado.ProyectosUiState
+import com.prieto.colab_movil.ui.proyectos.listado.ProyectosViewModel
 
 @RunWith(AndroidJUnit4::class)
 class ActualizarProyectosTest {
