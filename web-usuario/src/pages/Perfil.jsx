@@ -1,49 +1,45 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import * as api from '../api/colab.js';
-import { IconPlus, IconSearch, IconTrash } from '../components/Icons.jsx';
+import { AccesoCatalogoHabilidades, MisHabilidades } from '../components/HabilidadesPerfil.jsx';
+import { ordenarHabilidades } from '../habilidades.js';
 import { etiqueta, iniciales } from '../utils.js';
 
-function TarjetaHabilidad({ habilidad, accion, ocupada, onAccion }) {
-  const agregar = accion === 'agregar';
+export function CabeceraPerfil({ perfil, onCerrarSesion }) {
   return (
-    <li className="habilidad">
-      <div>
-        <span className="chip">{etiqueta(habilidad.area ?? 'General')}</span>
-        <h3>{etiqueta(habilidad.nombre)}</h3>
+    <section className="tarjeta portada perfil__portada" aria-label="Datos del perfil">
+      <span className="avatar" aria-hidden="true">{iniciales(perfil.nombre)}</span>
+      <div className="perfil__identidad">
+        <h1>{perfil.nombre}</h1>
+        <p className="portada__correo">{perfil.email}</p>
+        <p className="portada__meta">
+          {perfil.habilidades.length === 1
+            ? '1 habilidad en tu perfil'
+            : `${perfil.habilidades.length} habilidades en tu perfil`}
+        </p>
       </div>
-      <button
-        type="button"
-        className={`btn ${agregar ? 'btn--verde' : 'btn--peligro'} btn--bloque`}
-        disabled={ocupada}
-        onClick={() => onAccion(habilidad)}
-        aria-label={`${agregar ? 'Agregar' : 'Eliminar'} ${etiqueta(habilidad.nombre)}`}
-      >
-        {agregar ? <IconPlus /> : <IconTrash />}
-        {agregar ? 'Agregar' : 'Eliminar'}
+      <button type="button" className="btn btn--peligro perfil__cerrar-sesion" onClick={onCerrarSesion}>
+        Cerrar sesión
       </button>
-    </li>
+    </section>
   );
 }
 
 export default function Perfil() {
-  const { token } = useAuth();
+  const { token, cerrarSesion } = useAuth();
   const { avisar } = useOutletContext();
   const [estado, setEstado] = useState('cargando'); // cargando | ok | error
   const [errorCarga, setErrorCarga] = useState('');
   const [perfil, setPerfil] = useState(null);
-  const [catalogo, setCatalogo] = useState([]);
   const [ocupadas, setOcupadas] = useState(() => new Set());
-  const [area, setArea] = useState('Todas');
-  const [busqueda, setBusqueda] = useState('');
+  const [mostrarTodas, setMostrarTodas] = useState(false);
+  const verTodasRef = useRef(null);
 
   const cargar = useCallback(async () => {
     setEstado('cargando');
     try {
-      const [p, c] = await Promise.all([api.obtenerPerfil(token), api.listarCatalogo(token)]);
-      setPerfil(p);
-      setCatalogo(c);
+      setPerfil(await api.obtenerPerfil(token));
       setEstado('ok');
     } catch (err) {
       setErrorCarga(err.message);
@@ -63,23 +59,12 @@ export default function Perfil() {
       return sig;
     });
 
-  async function agregar(h) {
-    marcar(h.id, true);
-    try {
-      await api.agregarHabilidad(token, h.id);
-      setPerfil((p) => ({ ...p, habilidades: [...p.habilidades, h] }));
-    } catch (err) {
-      avisar(`No se pudo agregar ${etiqueta(h.nombre)}. ${err.message}`);
-    } finally {
-      marcar(h.id, false);
-    }
-  }
-
   async function eliminar(h) {
     marcar(h.id, true);
     try {
       await api.eliminarHabilidad(token, h.id);
       setPerfil((p) => ({ ...p, habilidades: p.habilidades.filter((x) => x.id !== h.id) }));
+      avisar(`${etiqueta(h.nombre)} se quitó de tu perfil.`, 'ok');
     } catch (err) {
       avisar(`No se pudo eliminar ${etiqueta(h.nombre)}. ${err.message}`);
     } finally {
@@ -87,116 +72,28 @@ export default function Perfil() {
     }
   }
 
-  const areas = useMemo(() => ['Todas', ...new Set(catalogo.map((h) => h.area).filter(Boolean))], [catalogo]);
-
-  const disponibles = useMemo(() => {
-    if (!perfil) return [];
-    const mias = new Set(perfil.habilidades.map((h) => h.id));
-    const q = busqueda.trim().toLowerCase();
-    return catalogo.filter(
-      (h) =>
-        !mias.has(h.id) &&
-        (area === 'Todas' || h.area === area) &&
-        (!q || etiqueta(h.nombre).toLowerCase().includes(q)),
-    );
-  }, [catalogo, perfil, area, busqueda]);
-
-  const totalDisponibles = perfil ? catalogo.length - perfil.habilidades.length : 0;
+  const habilidades = ordenarHabilidades(perfil?.habilidades ?? []);
 
   return (
     <>
-        {estado === 'cargando' && <p className="estado">Cargando tu perfil…</p>}
+      {estado === 'cargando' && <p className="estado" role="status">Cargando tu perfil…</p>}
 
-        {estado === 'error' && (
-          <div className="estado estado--error" role="alert">
-            <p>{errorCarga}</p>
-            <button type="button" className="btn btn--primario" onClick={cargar}>Reintentar</button>
-          </div>
-        )}
+      {estado === 'error' && (
+        <div className="estado estado--error" role="alert">
+          <p>{errorCarga}</p>
+          <button type="button" className="btn btn--primario" onClick={cargar}>Reintentar</button>
+        </div>
+      )}
 
-        {estado === 'ok' && (
-          <>
-            <section className="tarjeta portada" aria-label="Datos del perfil">
-              <span className="avatar" aria-hidden="true">{iniciales(perfil.nombre)}</span>
-              <div>
-                <h1>{perfil.nombre}</h1>
-                <p className="portada__correo">{perfil.email}</p>
-                <p className="portada__meta">
-                  {perfil.habilidades.length === 1
-                    ? '1 habilidad en tu perfil'
-                    : `${perfil.habilidades.length} habilidades en tu perfil`}
-                </p>
-              </div>
-            </section>
+      {estado === 'ok' && (
+        <div className="perfil">
+          <CabeceraPerfil perfil={perfil} onCerrarSesion={cerrarSesion} />
 
-            <section aria-labelledby="mis-habilidades">
-              <div className="seccion__cab">
-                <h2 id="mis-habilidades">Mis habilidades</h2>
-                <span className="contador">{perfil.habilidades.length}</span>
-              </div>
-              <p className="seccion__sub">Tecnologías y competencias asignadas para tus proyectos de sprint.</p>
-
-              {perfil.habilidades.length === 0 ? (
-                <p className="vacio">Aún no tienes habilidades. Elige las que domines en el catálogo de abajo.</p>
-              ) : (
-                <ul className="grilla">
-                  {perfil.habilidades.map((h) => (
-                    <TarjetaHabilidad key={h.id} habilidad={h} accion="eliminar" ocupada={ocupadas.has(h.id)} onAccion={eliminar} />
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section aria-labelledby="catalogo">
-              <div className="seccion__cab">
-                <h2 id="catalogo">Catálogo disponible</h2>
-                <span className="contador contador--verde">{totalDisponibles}</span>
-              </div>
-              <p className="seccion__sub">Explora y añade nuevas tecnologías a tu perfil de estudiante.</p>
-
-              <div className="filtros">
-                <div className="filtros__tabs" role="group" aria-label="Filtrar por área">
-                  {areas.map((a) => (
-                    <button
-                      key={a}
-                      type="button"
-                      className={a === area ? 'tab tab--activa' : 'tab'}
-                      aria-pressed={a === area}
-                      onClick={() => setArea(a)}
-                    >
-                      {etiqueta(a)}
-                    </button>
-                  ))}
-                </div>
-                <label className="busqueda">
-                  <IconSearch />
-                  <input
-                    type="search"
-                    placeholder="Buscar en catálogo…"
-                    value={busqueda}
-                    onChange={(e) => setBusqueda(e.target.value)}
-                    aria-label="Buscar en catálogo"
-                  />
-                </label>
-              </div>
-
-              {disponibles.length === 0 ? (
-                <p className="vacio">
-                  {totalDisponibles === 0
-                    ? 'Ya agregaste todas las habilidades del catálogo.'
-                    : 'Ninguna habilidad coincide con tu búsqueda.'}
-                </p>
-              ) : (
-                <ul className="grilla">
-                  {disponibles.map((h) => (
-                    <TarjetaHabilidad key={h.id} habilidad={h} accion="agregar" ocupada={ocupadas.has(h.id)} onAccion={agregar} />
-                  ))}
-                </ul>
-              )}
-            </section>
-          </>
-        )}
-      
+          <MisHabilidades habilidades={habilidades} ocupadas={ocupadas} mostrarTodas={mostrarTodas}
+            onMostrarTodas={setMostrarTodas} onEliminar={eliminar} verTodasRef={verTodasRef} />
+          <AccesoCatalogoHabilidades />
+        </div>
+      )}
     </>
   );
 }

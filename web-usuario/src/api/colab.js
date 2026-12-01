@@ -10,8 +10,8 @@ export const registro = (nombre, email, contrasena) =>
 export const obtenerPerfil = (token) => request('/api/usuario/perfil', { token });
 export const listarCatalogo = (token) => request('/api/habilidades', { token });
 
-export const agregarHabilidad = (token, id) =>
-  request(`/api/usuario/habilidades/${id}`, { method: 'PUT', token });
+export const agregarHabilidad = (token, id, nivel) =>
+  request(`/api/usuario/habilidades/${id}?${new URLSearchParams({ nivel })}`, { method: 'PUT', token });
 
 export const eliminarHabilidad = (token, id) =>
   request(`/api/usuario/habilidades/${id}`, { method: 'DELETE', token });
@@ -19,6 +19,8 @@ export const eliminarHabilidad = (token, id) =>
 // Proyectos y equipo
 export const listarProyectos = (token) => request('/api/proyectos', { token });
 export const verProyecto = (token, id) => request(`/api/proyectos/${id}`, { token });
+export const cancelarProyecto = (token, id) => request(`/api/proyectos/${id}/cancelar`, { method: 'POST', token });
+export const eliminarProyecto = (token, id) => request(`/api/proyectos/${id}`, { method: 'DELETE', token });
 export const crearProyecto = (token, datos) => request('/api/proyectos', { method: 'POST', token, body: datos });
 export const listarTecnologias = (token) => request('/api/tecnologias', { token });
 export const verEquipo = (token, id) => request(`/api/proyectos/${id}/integrantes`, { token });
@@ -31,6 +33,21 @@ export const eliminarIntegrante = (token, id, integranteId) =>
 export const misInvitaciones = (token) => request('/api/invitaciones', { token });
 export const aceptarInvitacion = (token, id) => request(`/api/invitaciones/${id}/aceptar`, { method: 'POST', token });
 export const rechazarInvitacion = (token, id) => request(`/api/invitaciones/${id}/rechazar`, { method: 'POST', token });
+
+// Notificaciones in-app de la cuenta autenticada.
+export const listarNotificaciones = (token) => request('/api/notificaciones', { token });
+export const contarNotificaciones = (token) => request('/api/notificaciones/no-leidas', { token });
+export const marcarNotificacionLeida = (token, id) => request(`/api/notificaciones/${id}/leida`, { method: 'PUT', token });
+export async function eliminarNotificacionesLeidas(token) {
+  try {
+    return await request('/api/notificaciones/leidas', { method: 'DELETE', token });
+  } catch (err) {
+    if (err.status === 404 || err.status === 405) {
+      err.message = 'El servidor no tiene disponible la eliminación de notificaciones leídas. Actualiza o reinicia el backend e inténtalo de nuevo.';
+    }
+    throw err;
+  }
+}
 
 // Planificación con IA
 export const obtenerPlanificacion = (token, id) => request(`/api/proyectos/${id}/planificacion`, { token });
@@ -68,6 +85,7 @@ export const solicitarCambiosPlanificacion = (token, proyectoId, comentario) =>
   request(`/api/proyectos/${proyectoId}/planificacion/solicitar-cambios`, { method: 'POST', token, body: { comentario } });
 export const listarConfirmaciones = (token, proyectoId) => request(`/api/proyectos/${proyectoId}/planificacion/confirmaciones`, { token });
 export const historialAvances = (token, proyectoId, tareaId) => request(`/api/proyectos/${proyectoId}/tareas/${tareaId}/avances`, { token });
+export const obtenerMetricasProyecto = (token, proyectoId) => request(`/api/proyectos/${proyectoId}/metricas`, { token });
 export const registrarAvance = (token, proyectoId, tareaId, datos) =>
   request(`/api/proyectos/${proyectoId}/tareas/${tareaId}/avances`, { method: 'POST', token, body: datos });
 export const cambiarEstadoTarea = (token, proyectoId, tareaId, nuevoEstado) =>

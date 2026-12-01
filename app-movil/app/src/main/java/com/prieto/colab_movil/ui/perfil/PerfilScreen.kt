@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -17,16 +18,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Mail
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -35,22 +31,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.prieto.colab_movil.data.model.HabilidadDto
+import com.prieto.colab_movil.ui.components.ColabBottomBar
+import com.prieto.colab_movil.ui.components.ColabTopBar
+import com.prieto.colab_movil.ui.components.EstadoCarga
+import com.prieto.colab_movil.ui.components.EstadoError
+import com.prieto.colab_movil.ui.components.SeccionPrincipal
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 // ---------------------------------------------------------
 // COLORES INSPIRADOS EN EL DISEÑO ORIGINAL DE STITCH
 // ---------------------------------------------------------
-
-private val Fondo = Color(0xFFFAF8FF)
-private val Superficie = Color(0xFFFFFFFF)
-private val Primario = Color(0xFF3525CD)
-private val PrimarioContainer = Color(0xFF4F46E5)
-private val Lavanda = Color(0xFFE2E7FF)
-private val TextoPrincipal = Color(0xFF131B2E)
-private val TextoSecundario = Color(0xFF64647A)
-private val Verde = Color(0xFF006C49)
-private val VerdeSuave = Color(0xFF6CF8BB)
-private val Rojo = Color(0xFF93000A)
-private val RojoSuave = Color(0xFFFFDAD6)
 
 private fun iniciales(nombre: String): String {
     val partes = nombre.trim().split(" ").filter { it.isNotBlank() }
@@ -71,68 +61,40 @@ fun PerfilScreen(
     onProyectosClick: () -> Unit = {},
     onInvitacionesClick: () -> Unit = {},
     onPerfilClick: () -> Unit = {},
-    onNotificacionesClick: () -> Unit = {}
+    onNotificacionesClick: () -> Unit = {},
+    onCerrarSesion: () -> Unit = {},
+    onCatalogo: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
-        containerColor = Fondo,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            EncabezadoColab(
+            ColabTopBar(
                 onNotificaciones = onNotificacionesClick,
                 onPerfil = onPerfilClick
             )
         },
         bottomBar = {
-            BarraNavegacion(
-                onProyectosClick = onProyectosClick,
-                onInvitacionesClick = onInvitacionesClick,
-                onPerfilClick = onPerfilClick
+            ColabBottomBar(
+                seleccionada = SeccionPrincipal.PERFIL, onProyectos = onProyectosClick,
+                onInvitaciones = onInvitacionesClick, onPerfil = onPerfilClick
             )
         }
     ) { paddingValues ->
         when (val state = uiState) {
-            is PerfilUiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = Primario)
-                }
-            }
+            is PerfilUiState.Loading -> EstadoCarga(modifier = Modifier.padding(paddingValues))
 
-            is PerfilUiState.Error -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = state.message,
-                        color = TextoSecundario,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Button(
-                        onClick = { viewModel.cargar() },
-                        colors = ButtonDefaults.buttonColors(containerColor = Primario)
-                    ) {
-                        Text("Reintentar")
-                    }
-                }
-            }
+            is PerfilUiState.Error -> EstadoError(
+                onReintentar = { viewModel.cargar() }, modifier = Modifier.padding(paddingValues)
+            )
 
             is PerfilUiState.Success -> {
                 ContenidoPerfil(
                     state = state,
-                    onAgregar = { viewModel.agregarHabilidad(it) },
                     onEliminar = { viewModel.eliminarHabilidad(it) },
+                    onCerrarSesion = onCerrarSesion,
+                    onCatalogo = onCatalogo,
                     paddingValues = paddingValues
                 )
             }
@@ -143,167 +105,12 @@ fun PerfilScreen(
 @Composable
 private fun ContenidoPerfil(
     state: PerfilUiState.Success,
-    onAgregar: (Long) -> Unit,
     onEliminar: (Long) -> Unit,
+    onCerrarSesion: () -> Unit,
+    onCatalogo: () -> Unit,
     paddingValues: PaddingValues
 ) {
-    var busqueda by remember { mutableStateOf("") }
-    var categoriaSeleccionada by remember { mutableStateOf("Todos") }
-
-    val idsHabilidades = state.habilidades.map { it.id }.toSet()
-    val catalogoDisponible = state.catalogo.filter { it.id !in idsHabilidades }
-
-    val categorias = remember(catalogoDisponible) {
-        listOf("Todos") + catalogoDisponible.map { it.area ?: "General" }.distinct()
-    }
-
-    val tecnologiasFiltradas = catalogoDisponible.filter { tecnologia ->
-        val coincideBusqueda = tecnologia.nombre.contains(
-            busqueda.trim(),
-            ignoreCase = true
-        )
-        val coincideCategoria = categoriaSeleccionada == "Todos" ||
-            (tecnologia.area ?: "General") == categoriaSeleccionada
-        coincideBusqueda && coincideCategoria
-    }
-
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            end = 16.dp,
-            top = 16.dp,
-            bottom = 24.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
-    ) {
-        item {
-            PerfilEstudiante(nombre = state.nombre, email = state.email)
-        }
-
-        item {
-            EncabezadoSeccion(
-                titulo = "Mis habilidades",
-                subtitulo = "Tecnologías que forman parte de tu perfil",
-                contador = "${state.habilidades.size}"
-            )
-        }
-
-        item {
-            if (state.habilidades.isEmpty()) {
-                MensajeVacio("Todavía no tienes habilidades agregadas.")
-            } else {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    state.habilidades.chunked(2).forEach { fila ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            fila.forEach { habilidad ->
-                                Box(modifier = Modifier.weight(1f)) {
-                                    TarjetaHabilidad(
-                                        habilidad = habilidad,
-                                        onEliminar = { onEliminar(habilidad.id) }
-                                    )
-                                }
-                            }
-
-                            if (fila.size == 1) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            HorizontalDivider(color = Lavanda.copy(alpha = 0.8f))
-        }
-
-        item {
-            EncabezadoSeccion(
-                titulo = "Catálogo disponible",
-                subtitulo = "Explora y añade tecnologías a tu perfil",
-                contador = "${catalogoDisponible.size}"
-            )
-        }
-
-        item {
-            Buscador(
-                texto = busqueda,
-                onTextoCambio = { busqueda = it }
-            )
-        }
-
-        item {
-            FiltrosCategorias(
-                categorias = categorias,
-                seleccionada = categoriaSeleccionada,
-                onSeleccionar = { categoriaSeleccionada = it }
-            )
-        }
-
-        if (tecnologiasFiltradas.isEmpty()) {
-            item {
-                MensajeVacio("No se encontraron tecnologías con esos criterios.")
-            }
-        } else {
-            items(
-                items = tecnologiasFiltradas,
-                key = { it.id }
-            ) { tecnologia ->
-                TarjetaCatalogo(
-                    habilidad = tecnologia,
-                    onAgregar = { onAgregar(tecnologia.id) }
-                )
-            }
-        }
-    }
-}
-
-// ---------------------------------------------------------
-// ENCABEZADO SUPERIOR
-// ---------------------------------------------------------
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun EncabezadoColab(onNotificaciones: () -> Unit, onPerfil: () -> Unit) {
-    TopAppBar(
-        title = {
-            Text("Colab", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = TextoPrincipal)
-        },
-        actions = {
-            IconButton(onClick = onNotificaciones) {
-                Icon(
-                    imageVector = Icons.Outlined.Notifications,
-                    contentDescription = "Notificaciones",
-                    tint = TextoSecundario
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .padding(end = 16.dp)
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(Primario)
-                    .clickable(onClick = onPerfil),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Person,
-                    contentDescription = "Mi perfil",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Fondo)
-    )
+    ContenidoPerfilRedisenado(state, onEliminar, onCerrarSesion, paddingValues, onCatalogo)
 }
 
 // ---------------------------------------------------------
@@ -313,13 +120,14 @@ fun EncabezadoColab(onNotificaciones: () -> Unit, onPerfil: () -> Unit) {
 @Composable
 fun PerfilEstudiante(
     nombre: String,
-    email: String
+    email: String,
+    onCerrarSesion: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Superficie)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp)
     ) {
         Row(
@@ -330,36 +138,20 @@ fun PerfilEstudiante(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(Lavanda),
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = iniciales(nombre),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Primario
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                Surface(
-                    color = VerdeSuave,
-                    shape = RoundedCornerShape(50)
-                ) {
-                    Text(
-                        text = "Activo",
-                        modifier = Modifier.padding(
-                            horizontal = 9.dp,
-                            vertical = 5.dp
-                        ),
-                        color = Color(0xFF00452E),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
                 Spacer(Modifier.height(8.dp))
 
                 Text(
@@ -367,7 +159,7 @@ fun PerfilEstudiante(
                     fontSize = 17.sp,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextoPrincipal
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(Modifier.height(5.dp))
@@ -375,8 +167,26 @@ fun PerfilEstudiante(
                 Text(
                     text = "✉  $email",
                     fontSize = 11.sp,
-                    color = TextoSecundario
+                    color = ColabTheme.colors.subtleText
                 )
+
+                Spacer(Modifier.height(5.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+
+                ) {
+                    Text(text = "relleno intencional ._.")
+                    TextButton(
+                        onClick = onCerrarSesion,
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text("Cerrar sesión", color = ColabTheme.colors.destructiveText)
+                    }
+                }
+
             }
         }
     }
@@ -402,11 +212,11 @@ fun EncabezadoSeccion(
                 text = titulo,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextoPrincipal
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             Surface(
-                color = if (titulo == "Mis habilidades") Lavanda else VerdeSuave,
+                color = if (titulo == "Mis habilidades") MaterialTheme.colorScheme.surfaceContainerHigh else ColabTheme.colors.successContainer,
                 shape = RoundedCornerShape(50)
             ) {
                 Text(
@@ -417,7 +227,7 @@ fun EncabezadoSeccion(
                     ),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (titulo == "Mis habilidades") Primario else Verde
+                    color = if (titulo == "Mis habilidades") MaterialTheme.colorScheme.primary else ColabTheme.colors.success
                 )
             }
         }
@@ -426,7 +236,7 @@ fun EncabezadoSeccion(
 
         Text(
             text = subtitulo,
-            color = TextoSecundario,
+            color = ColabTheme.colors.subtleText,
             fontSize = 12.sp,
             lineHeight = 17.sp
         )
@@ -446,11 +256,11 @@ fun TarjetaHabilidad(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Superficie)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(12.dp)
     ) {
         Surface(
-            color = Lavanda,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shape = RoundedCornerShape(50)
         ) {
             Text(
@@ -459,7 +269,7 @@ fun TarjetaHabilidad(
                     horizontal = 7.dp,
                     vertical = 4.dp
                 ),
-                color = Primario,
+                color = MaterialTheme.colorScheme.primary,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -471,7 +281,7 @@ fun TarjetaHabilidad(
             text = habilidad.nombre,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = TextoPrincipal,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -486,8 +296,8 @@ fun TarjetaHabilidad(
             shape = RoundedCornerShape(9.dp),
             contentPadding = PaddingValues(horizontal = 4.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = RojoSuave,
-                contentColor = Rojo
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = ColabTheme.colors.destructiveText
             )
         ) {
             Icon(
@@ -520,14 +330,14 @@ fun Buscador(
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Superficie)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = Icons.Default.Search,
             contentDescription = "Buscar",
-            tint = TextoSecundario
+            tint = ColabTheme.colors.subtleText
         )
 
         Spacer(Modifier.width(10.dp))
@@ -538,7 +348,7 @@ fun Buscador(
             modifier = Modifier.weight(1f),
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(
-                color = TextoPrincipal,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 14.sp
             ),
             keyboardOptions = KeyboardOptions(
@@ -549,7 +359,7 @@ fun Buscador(
                     if (texto.isEmpty()) {
                         Text(
                             text = "Buscar en catálogo...",
-                            color = TextoSecundario,
+                            color = ColabTheme.colors.subtleText,
                             fontSize = 14.sp
                         )
                     }
@@ -566,7 +376,7 @@ fun Buscador(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = "Limpiar búsqueda",
-                    tint = TextoSecundario,
+                    tint = ColabTheme.colors.subtleText,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -596,7 +406,7 @@ fun FiltrosCategorias(
             Surface(
                 onClick = { onSeleccionar(categoria) },
                 shape = RoundedCornerShape(50),
-                color = if (activo) Primario else Lavanda,
+                color = if (activo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier
             ) {
                 Text(
@@ -605,7 +415,7 @@ fun FiltrosCategorias(
                         horizontal = 11.dp,
                         vertical = 9.dp
                     ),
-                    color = if (activo) Color.White else TextoSecundario,
+                    color = if (activo) MaterialTheme.colorScheme.onPrimary else ColabTheme.colors.subtleText,
                     fontSize = 10.sp,
                     fontWeight = if (activo) FontWeight.Bold else FontWeight.Medium,
                     maxLines = 1
@@ -628,7 +438,7 @@ fun TarjetaCatalogo(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Superficie)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -637,14 +447,14 @@ fun TarjetaCatalogo(
             modifier = Modifier
                 .size(46.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Lavanda),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = habilidad.nombre.take(1).uppercase(),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = Primario
+                color = MaterialTheme.colorScheme.primary
             )
         }
 
@@ -655,7 +465,7 @@ fun TarjetaCatalogo(
                 text = habilidad.nombre,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                color = TextoPrincipal,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -665,7 +475,7 @@ fun TarjetaCatalogo(
             Text(
                 text = habilidad.area ?: "General",
                 fontSize = 11.sp,
-                color = TextoSecundario
+                color = ColabTheme.colors.subtleText
             )
         }
 
@@ -677,8 +487,8 @@ fun TarjetaCatalogo(
                 vertical = 5.dp
             ),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Verde,
-                contentColor = Color.White
+                containerColor = ColabTheme.colors.success,
+                contentColor = MaterialTheme.colorScheme.onSecondary
             ),
             modifier = Modifier.height(38.dp)
         ) {
@@ -706,60 +516,15 @@ fun TarjetaCatalogo(
 fun MensajeVacio(mensaje: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Superficie,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(14.dp)
     ) {
         Text(
             text = mensaje,
             modifier = Modifier.padding(20.dp),
-            color = TextoSecundario,
+            color = ColabTheme.colors.subtleText,
             fontSize = 13.sp
         )
     }
 }
-
-// ---------------------------------------------------------
-// BARRA DE NAVEGACIÓN INFERIOR
-// (por ahora solo muestra la opción "Mi Perfil")
-// ---------------------------------------------------------
-
-@Composable
-fun BarraNavegacion(
-    onProyectosClick: () -> Unit = {},
-    onInvitacionesClick: () -> Unit = {},
-    onPerfilClick: () -> Unit = {}
-) {
-    NavigationBar(containerColor = Superficie) {
-        val colores = NavigationBarItemDefaults.colors(
-            selectedIconColor = Primario,
-            selectedTextColor = Primario,
-            indicatorColor = Color.Transparent,
-            unselectedIconColor = TextoSecundario,
-            unselectedTextColor = TextoSecundario
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = onProyectosClick,
-            colors = colores,
-            icon = { Icon(Icons.Outlined.Folder, null) },
-            label = { Text("Proyectos", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = onInvitacionesClick,
-            colors = colores,
-            icon = { Icon(Icons.Outlined.Mail, null) },
-            label = { Text("Invitaciones", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-        )
-        NavigationBarItem(
-            selected = true,
-            onClick = onPerfilClick,
-            colors = colores,
-            icon = { Icon(Icons.Outlined.Person, null) },
-            label = { Text("Mi Perfil", fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
-        )
-    }
-}
-
-
 

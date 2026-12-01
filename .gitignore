@@ -41,6 +41,9 @@ env/
 *.db
 staticfiles/
 
+# ===== Documentos locales =====
+/docs/**/*.[dD][oO][cC][xX]
+
 # ===== IDEs / editores / SO =====
 .idea/
 *.iml

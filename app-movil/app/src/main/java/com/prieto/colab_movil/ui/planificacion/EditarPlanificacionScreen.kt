@@ -64,16 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.prieto.colab_movil.data.model.IntegranteResponseDto
-
-private val EditBackground = Color(0xFFFAF8FF)
-private val EditPrimary = Color(0xFF3525CD)
-private val EditPrimaryContainer = Color(0xFFE2DFFF)
-private val EditSurface = Color.White
-private val EditSurfaceLow = Color(0xFFF2F3FF)
-private val EditSurfaceHigh = Color(0xFFE2E7FF)
-private val EditText = Color(0xFF131B2E)
-private val EditMuted = Color(0xFF646477)
-private val EditError = Color(0xFFBA1A1A)
+import com.prieto.colab_movil.ui.components.ColabBarraSecundaria
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,17 +84,9 @@ fun EditarPlanificacionScreen(
     }
 
     Scaffold(
-        containerColor = EditBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text("Editar planificación", color = EditText, fontWeight = FontWeight.SemiBold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack, enabled = !isSaving) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver", tint = EditText)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = EditBackground)
-            )
+            ColabBarraSecundaria("Editar planificación", onVolver = onBack, habilitado = !isSaving)
         }
     ) { padding ->
         when (val state = uiState) {
@@ -129,7 +113,7 @@ fun EditarPlanificacionScreen(
 @Composable
 private fun LoadingEditor(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = EditPrimary)
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -140,12 +124,12 @@ private fun EditorError(modifier: Modifier, message: String, onRetry: () -> Unit
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("No se pudo abrir el editor", color = EditText, fontWeight = FontWeight.Bold)
+        Text("No se pudo abrir el editor", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Text(message, color = EditError, fontSize = 14.sp)
+        Text(message, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
         Spacer(Modifier.height(20.dp))
-        Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = EditPrimary)) { Text("Reintentar") }
-        TextButton(onClick = onBack) { Text("Volver", color = EditPrimary) }
+        Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)) { Text("Reintentar") }
+        TextButton(onClick = onBack) { Text("Volver", color = MaterialTheme.colorScheme.primary) }
     }
 }
 
@@ -193,10 +177,10 @@ private fun EditorContent(
 
     Scaffold(
         modifier = modifier,
-        containerColor = EditBackground,
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Row(
-                modifier = Modifier.fillMaxWidth().background(EditBackground).padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedButton(
@@ -210,10 +194,10 @@ private fun EditorContent(
                     enabled = !isSaving && errores.isEmpty(),
                     modifier = Modifier.weight(1.55f).height(48.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EditPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
                     if (isSaving) {
-                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
                         Text("Guardando…")
                     } else Text("Guardar cambios", fontWeight = FontWeight.SemiBold)
@@ -228,17 +212,17 @@ private fun EditorContent(
         ) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Gestión de etapas", color = EditText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("Edita el borrador y guarda todos los cambios al finalizar.", color = EditMuted, fontSize = 13.sp)
+                    Text("Gestión de etapas", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("Edita el borrador y guarda todos los cambios al finalizar.", color = ColabTheme.colors.planningMuted, fontSize = 13.sp)
                 }
             }
             if (errores.isNotEmpty()) {
                 item {
-                    Surface(color = Color(0xFFFFDAD6), shape = RoundedCornerShape(12.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Hay ${errores.size} ${if (errores.size == 1) "inconsistencia" else "inconsistencias"} por resolver:", color = EditError, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Hay ${errores.size} ${if (errores.size == 1) "inconsistencia" else "inconsistencias"} por resolver:", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             errores.forEach { error ->
-                                Text("• ${error.mensaje}", color = EditError, fontSize = 13.sp)
+                                Text("• ${error.mensaje}", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                             }
                         }
                     }
@@ -246,11 +230,11 @@ private fun EditorContent(
             }
             if (errorMessage != null) {
                 item {
-                    Surface(color = Color(0xFFFFDAD6), shape = RoundedCornerShape(12.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp)) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("El servidor no pudo guardar la planificación:", color = EditError, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("El servidor no pudo guardar la planificación:", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             errorMessage.split("\n").filter { it.isNotBlank() }.forEach { linea ->
-                                Text("• $linea", color = EditError, fontSize = 13.sp)
+                                Text("• $linea", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                             }
                         }
                     }
@@ -258,10 +242,10 @@ private fun EditorContent(
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Etapas", color = EditText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Etapas", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     TextButton(onClick = { stageNameInput = ""; stageToRename = null; showStageDialog = true }, enabled = !isSaving) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(18.dp))
-                        Text("Nueva etapa", color = EditPrimary)
+                        Text("Nueva etapa", color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -274,19 +258,19 @@ private fun EditorContent(
                         val selected = stage.localId == selectedStageId
                         Surface(
                             onClick = { selectedStageId = stage.localId },
-                            color = if (selected) EditPrimary else EditSurfaceHigh,
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
                             shape = RoundedCornerShape(50)
                         ) {
                             Text(
                                 "${stage.nombre} · ${stage.tareas.size}",
                                 modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
-                                color = if (selected) Color.White else EditText,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                 fontSize = 12.sp,
                                 maxLines = 1
                             )
                         }
                     }
-                    if (stages.isEmpty()) Text("Agrega una etapa para comenzar.", color = EditMuted, fontSize = 13.sp)
+                    if (stages.isEmpty()) Text("Agrega una etapa para comenzar.", color = ColabTheme.colors.planningMuted, fontSize = 13.sp)
                 }
             }
             if (selectedStage != null) {
@@ -325,7 +309,7 @@ private fun EditorContent(
                         enabled = !isSaving,
                         modifier = Modifier.fillMaxWidth().height(52.dp),
                         shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EditPrimaryContainer, contentColor = EditPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.primary)
                     ) {
                         Icon(Icons.Default.Add, null)
                         Spacer(Modifier.width(6.dp))
@@ -392,15 +376,15 @@ private fun EditorContent(
 @Composable
 private fun StageHeader(stage: EtapaEditableUi, disabled: Boolean, errorNombre: String?, onRename: () -> Unit, onDelete: () -> Unit) {
     var menuExpanded by remember { mutableStateOf(false) }
-    Surface(color = EditSurface, shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(9.dp).clip(CircleShape).background(EditPrimary))
+                Box(Modifier.size(9.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
                 Spacer(Modifier.width(8.dp))
-                Text(stage.nombre, modifier = Modifier.weight(1f), color = EditText, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text(stage.nombre, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Box {
                     IconButton(onClick = { menuExpanded = true }, enabled = !disabled) {
-                        Icon(Icons.Default.MoreVert, "Opciones de etapa", tint = EditMuted)
+                        Icon(Icons.Default.MoreVert, "Opciones de etapa", tint = ColabTheme.colors.planningMuted)
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                         DropdownMenuItem(
@@ -409,14 +393,14 @@ private fun StageHeader(stage: EtapaEditableUi, disabled: Boolean, errorNombre: 
                             onClick = { menuExpanded = false; onRename() }
                         )
                         DropdownMenuItem(
-                            text = { Text("Eliminar etapa", color = EditError) },
-                            leadingIcon = { Icon(Icons.Default.DeleteOutline, null, tint = EditError) },
+                            text = { Text("Eliminar etapa", color = MaterialTheme.colorScheme.error) },
+                            leadingIcon = { Icon(Icons.Default.DeleteOutline, null, tint = MaterialTheme.colorScheme.error) },
                             onClick = { menuExpanded = false; onDelete() }
                         )
                     }
                 }
             }
-            Text("${stage.tareas.size} tareas · ${stage.tareas.sumOf { it.duracionDias.toIntOrNull() ?: 0 }} días estimados", color = EditMuted, fontSize = 12.sp)
+            Text("${stage.tareas.size} tareas · ${stage.tareas.sumOf { it.duracionDias.toIntOrNull() ?: 0 }} días estimados", color = ColabTheme.colors.planningMuted, fontSize = 12.sp)
             CampoError(errorNombre)
         }
     }
@@ -424,8 +408,8 @@ private fun StageHeader(stage: EtapaEditableUi, disabled: Boolean, errorNombre: 
 
 @Composable
 private fun EmptyTasksMessage() {
-    Surface(color = EditSurfaceLow, shape = RoundedCornerShape(12.dp)) {
-        Text("Esta etapa aún no tiene tareas.", modifier = Modifier.padding(16.dp), color = EditMuted, fontSize = 13.sp)
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp)) {
+        Text("Esta etapa aún no tiene tareas.", modifier = Modifier.padding(16.dp), color = ColabTheme.colors.planningMuted, fontSize = 13.sp)
     }
 }
 
@@ -457,15 +441,15 @@ private fun EditableTaskCard(
     val selectedMember = members.firstOrNull { it.integranteId == task.responsableId }
     val availableDependencies = allTasks.filter { it.localId != task.localId && it.localId !in task.dependencias }
 
-    Surface(color = EditSurface, shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(16.dp), shadowElevation = 1.dp) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = EditPrimaryContainer, shape = RoundedCornerShape(6.dp)) {
-                    Text(if (task.remoteId == null) "NUEVA" else "TK-${task.remoteId}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = EditPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(6.dp)) {
+                    Text(if (task.remoteId == null) "NUEVA" else "TK-${task.remoteId}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = onDelete, enabled = !disabled) {
-                    Icon(Icons.Default.DeleteOutline, "Eliminar tarea", tint = EditError)
+                    Icon(Icons.Default.DeleteOutline, "Eliminar tarea", tint = MaterialTheme.colorScheme.error)
                 }
             }
             EditorFieldLabel("Nombre de la tarea")
@@ -492,7 +476,7 @@ private fun EditableTaskCard(
                     EditorFieldLabel("Responsable")
                     Box {
                         OutlinedButton(onClick = { assigneeExpanded = true }, enabled = !disabled, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(9.dp)) {
-                            Text(selectedMember?.nombre ?: "Sin asignar", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = EditText)
+                            Text(selectedMember?.nombre ?: "Sin asignar", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface)
                         }
                         DropdownMenu(expanded = assigneeExpanded, onDismissRequest = { assigneeExpanded = false }) {
                             DropdownMenuItem(text = { Text("Sin asignar") }, onClick = { onUpdate(task.copy(responsableId = null)); assigneeExpanded = false })
@@ -517,7 +501,7 @@ private fun EditableTaskCard(
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Duración", color = EditMuted, fontSize = 12.sp)
+                Text("Duración", color = ColabTheme.colors.planningMuted, fontSize = 12.sp)
                 Spacer(Modifier.width(8.dp))
                 OutlinedTextField(
                     value = task.duracionDias,
@@ -531,7 +515,7 @@ private fun EditableTaskCard(
                 )
                 Spacer(Modifier.weight(1f))
                 Box {
-                    TextButton(onClick = { dependencyExpanded = true }, enabled = !disabled) { Text("+ Dependencia", color = EditPrimary, fontSize = 11.sp) }
+                    TextButton(onClick = { dependencyExpanded = true }, enabled = !disabled) { Text("+ Dependencia", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
                     DropdownMenu(expanded = dependencyExpanded, onDismissRequest = { dependencyExpanded = false }) {
                         if (availableDependencies.isEmpty()) DropdownMenuItem(text = { Text("No hay tareas disponibles") }, onClick = { dependencyExpanded = false })
                         availableDependencies.forEach { other ->
@@ -546,17 +530,17 @@ private fun EditableTaskCard(
             CampoError(errors["tarea:${task.localId}:duracionDias"])
             CampoError(errors["tarea:${task.localId}:dependencias"])
             if (task.dependencias.isEmpty()) {
-                Text("Sin dependencias previas", color = EditMuted, fontSize = 11.sp)
+                Text("Sin dependencias previas", color = ColabTheme.colors.planningMuted, fontSize = 11.sp)
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Depende de", color = EditMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Depende de", color = ColabTheme.colors.planningMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     task.dependencias.forEach { dependencyId ->
                         val dependency = allTasks.firstOrNull { it.localId == dependencyId }
-                        Surface(color = EditSurfaceHigh, shape = RoundedCornerShape(50)) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(50)) {
                             Row(modifier = Modifier.padding(start = 9.dp, end = 3.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(dependency?.nombre ?: "Tarea eliminada", modifier = Modifier.weight(1f, fill = false), color = EditPrimary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(dependency?.nombre ?: "Tarea eliminada", modifier = Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 IconButton(onClick = { onUpdate(task.copy(dependencias = task.dependencias - dependencyId)) }, enabled = !disabled, modifier = Modifier.size(28.dp)) {
-                                    Text("×", color = EditMuted, fontSize = 18.sp)
+                                    Text("×", color = ColabTheme.colors.planningMuted, fontSize = 18.sp)
                                 }
                             }
                         }
@@ -569,27 +553,28 @@ private fun EditableTaskCard(
 
 @Composable
 private fun EditorFieldLabel(text: String) {
-    Text(text.uppercase(), color = EditMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp)
+    Text(text.uppercase(), color = ColabTheme.colors.planningMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.3.sp)
 }
 
 @Composable
 private fun CampoError(mensaje: String?) {
     if (mensaje != null) {
-        Text(mensaje, color = EditError, fontSize = 11.sp)
+        Text(mensaje, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
     }
 }
 
 @Composable
 private fun editorFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = EditSurfaceLow,
-    unfocusedContainerColor = EditSurfaceLow,
-    disabledContainerColor = EditSurfaceLow,
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     unfocusedBorderColor = Color.Transparent,
-    focusedBorderColor = EditPrimary
+    focusedBorderColor = MaterialTheme.colorScheme.primary
 )
 
+@Composable
 private fun priorityColor(priority: String): Color = when (priority) {
-    "ALTA" -> EditError
-    "BAJA" -> Color(0xFF006C49)
-    else -> EditPrimary
+    "ALTA" -> MaterialTheme.colorScheme.error
+    "BAJA" -> ColabTheme.colors.success
+    else -> MaterialTheme.colorScheme.primary
 }

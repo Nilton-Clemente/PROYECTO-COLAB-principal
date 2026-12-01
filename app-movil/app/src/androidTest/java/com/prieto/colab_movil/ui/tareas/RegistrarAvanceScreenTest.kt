@@ -1,6 +1,8 @@
 package com.prieto.colab_movil.ui.tareas
 
-import androidx.compose.material3.MaterialTheme
+import com.prieto.colab_movil.ui.theme.ColabmovilTheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,9 +21,9 @@ class RegistrarAvanceScreenTest {
     @get:Rule val compose = createComposeRule()
     private val nota = "Implementación y pruebas de seguridad"
 
-    private fun mostrar(repository: RepositorioPrueba = RepositorioPrueba(), onBack: () -> Unit = {}): RegistrarAvanceViewModel {
+    private fun mostrar(repository: RepositorioPrueba = RepositorioPrueba(), darkTheme: Boolean = false, onBack: () -> Unit = {}): RegistrarAvanceViewModel {
         val vm = RegistrarAvanceViewModel(repository)
-        compose.setContent { MaterialTheme { RegistrarAvanceScreen(7, 21, onBack, {}, vm) } }
+        compose.setContent { ColabmovilTheme(darkTheme = darkTheme) { RegistrarAvanceScreen(7, 21, onBack, vm) } }
         compose.waitForIdle()
         return vm
     }
@@ -45,6 +47,42 @@ class RegistrarAvanceScreenTest {
         compose.onNodeWithText("Guardar avance").assertIsNotEnabled()
         escribirNota()
         compose.onNodeWithText("Guardar avance").assertIsEnabled()
+    }
+
+    @Test
+    fun tarjetaUsuarioConservaColoresOriginalesYDatosDelPerfil() {
+        mostrar()
+        comprobarTarjetaUsuario()
+    }
+
+    @Test
+    fun tarjetaUsuarioConservaColoresOriginalesEnModoOscuro() {
+        mostrar(darkTheme = true)
+        comprobarTarjetaUsuario()
+    }
+
+    private fun comprobarTarjetaUsuario() {
+        compose.onNodeWithTag("avance-contenido").performScrollToNode(hasTestTag("avance-usuario"))
+        val tarjeta = compose.onNodeWithTag("avance-usuario").assertIsDisplayed().captureToImage().toPixelMap()
+        assertEquals(Color(0xFFEAEDFF), tarjeta[tarjeta.width / 2, 4])
+        val avatar = compose.onNodeWithTag("avance-usuario-avatar").assertIsDisplayed().captureToImage().toPixelMap()
+        assertEquals(Color(0xFF3525CD), avatar[avatar.width / 2, 4])
+        compose.onNodeWithText("Alexis").assertIsDisplayed()
+        compose.onNodeWithText("alexis@ejemplo.com").assertIsDisplayed()
+    }
+
+    @Test
+    fun actualizarConGestoConservaBorrador() {
+        val repo = RepositorioPrueba()
+        mostrar(repo)
+        escribirNota()
+        compose.onNodeWithTag("avance-contenido").performScrollToIndex(0)
+        val antes = repo.cargas
+        compose.onNodeWithTag("avance-contenido").performTouchInput { swipeDown() }
+        compose.waitUntil(5_000) { repo.cargas > antes }
+        desplazarA("Descripción del avance")
+        compose.onNode(hasSetTextAction()).assertTextContains(nota)
+        compose.runOnIdle { assertEquals(0, repo.registros) }
     }
 
     @Test
@@ -78,15 +116,26 @@ class RegistrarAvanceScreenTest {
     }
 
     @Test
+    fun volverDesdeBarraPideConfirmarBorrador() {
+        val repo = RepositorioPrueba()
+        var salidas = 0
+        mostrar(repo) { salidas++ }
+        escribirNota()
+        compose.onNodeWithContentDescription("Volver a mis tareas").performClick()
+        compose.onNodeWithText("¿Descartar el avance sin guardar?").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, salidas) }
+        compose.onNodeWithText("Descartar").performClick()
+        compose.runOnIdle { assertEquals(1, salidas) }
+    }
+
+    @Test
     fun errorDeRecargaBloqueaGuardadoHastaActualizarSinPerderBorrador() {
         val repo = RepositorioPrueba()
-        mostrar(repo)
+        val vm = mostrar(repo)
         escribirNota()
-        compose.runOnIdle { repo.fallarCarga = true }
-        compose.onNodeWithContentDescription("Actualizar avance").performClick()
+        compose.runOnIdle { repo.fallarCarga = true; vm.cargar(7, 21) }
         compose.onNodeWithText("Guardar avance").assertIsNotEnabled()
-        compose.runOnIdle { repo.fallarCarga = false }
-        compose.onNodeWithContentDescription("Actualizar avance").performClick()
+        compose.runOnIdle { repo.fallarCarga = false; vm.cargar(7, 21) }
         compose.onNodeWithText("Guardar avance").assertIsEnabled()
     }
 
@@ -120,6 +169,32 @@ class RegistrarAvanceScreenTest {
     }
 
     @Test
+    fun soloRecuadroActualTieneColorSinCheckNiTransicionesInvalidas() {
+        val repo = RepositorioPrueba()
+        val vm = mostrar(repo)
+        EstadoTarea.entries.forEach { estado ->
+            compose.runOnIdle {
+                repo.datos = repo.datos.copy(tarea = repo.datos.tarea.copy(estado = estado.name))
+                vm.cargar(7, 21)
+            }
+            val tag = "estado-tarea-${estado.name}"
+            compose.onNodeWithTag("avance-contenido").performScrollToNode(hasTestTag(tag))
+            val recuadro = compose.onNodeWithTag(tag).assertIsDisplayed().assertIsSelected().assertIsNotEnabled()
+            val imagen = recuadro.captureToImage().toPixelMap()
+            assertEquals(coloresEstadoTarea(estado, seleccionada = true).fondo, imagen[imagen.width / 2, 4])
+            EstadoTarea.entries.filter { it != estado }.forEach { otra ->
+                val otroTag = "estado-tarea-${otra.name}"
+                compose.onNodeWithTag("avance-contenido").performScrollToNode(hasTestTag(otroTag))
+                val otroRecuadro = compose.onNodeWithTag(otroTag).assertIsDisplayed().assertIsNotSelected()
+                val otraImagen = otroRecuadro.captureToImage().toPixelMap()
+                assertEquals(Color(0xFFF3F4F6), otraImagen[otraImagen.width / 2, 4])
+            }
+            compose.onNodeWithContentDescription("Estado actual").assertDoesNotExist()
+            compose.runOnIdle { assertEquals(0, repo.cambiosEstado) }
+        }
+    }
+
+    @Test
     fun estadoSeActualizaSoloTrasConfirmarYSinRegistrarHoras() {
         val repo = RepositorioPrueba()
         mostrar(repo)
@@ -130,6 +205,22 @@ class RegistrarAvanceScreenTest {
         compose.runOnIdle { assertEquals(1, repo.cambiosEstado); assertEquals(0, repo.registros) }
         desplazarA("Actual: Completada")
         compose.onNodeWithText("Actual: Completada").assertIsDisplayed()
+        compose.onNodeWithTag("estado-tarea-COMPLETADA").assertIsSelected()
+        compose.onNodeWithTag("estado-tarea-EN_PROGRESO").assertIsNotSelected()
+    }
+
+    @Test
+    fun completarUltimaTareaRecargaElProyectoYDejaElHistorialEnSoloLectura() {
+        val repo = RepositorioPrueba().apply { finalizarProyectoAlCompletar = true }
+        mostrar(repo)
+        desplazarA("Completada")
+        compose.onNodeWithText("Completada").performClick()
+        compose.onNodeWithText("Actualizar estado").performClick()
+        compose.onNodeWithText("Historial de avances").assertIsDisplayed()
+        compose.onNodeWithText("Guardar avance").assertDoesNotExist()
+        desplazarA("Historial de sesiones", substring = true)
+        compose.onNodeWithText("Historial de sesiones", substring = true).assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, repo.cambiosEstado); assertEquals(0, repo.registros) }
     }
 
     @Test
@@ -171,12 +262,11 @@ class RegistrarAvanceScreenTest {
     fun guardadoExitosoConRecargaFallidaNoReenviaLaSesion() {
         val repo = RepositorioPrueba()
         repo.fallarDespuesDeGuardar = true
-        mostrar(repo)
+        val vm = mostrar(repo)
         escribirNota()
         compose.onNodeWithText("Guardar avance").performClick()
         compose.onNodeWithText("Guardar avance").assertIsNotEnabled()
-        compose.runOnIdle { repo.fallarCarga = false }
-        compose.onNodeWithContentDescription("Actualizar avance").performClick()
+        compose.runOnIdle { repo.fallarCarga = false; vm.cargar(7, 21) }
         compose.onNodeWithText("Guardar avance").assertIsNotEnabled()
         desplazarA("Historial de sesiones (1)")
         compose.onNodeWithText("Historial de sesiones (1)").assertIsDisplayed()
@@ -235,7 +325,12 @@ class RegistrarAvanceScreenTest {
         override suspend fun cambiarEstado(proyectoId: Long, tareaId: Long, nuevoEstado: String): Result<TareaDetalleResponseDto> {
             cambiosEstado++
             datos = datos.copy(tarea = datos.tarea.copy(estado = nuevoEstado))
+            if (finalizarProyectoAlCompletar && nuevoEstado == "COMPLETADA") {
+                datos = datos.copy(proyecto = datos.proyecto.copy(estado = "FINALIZADO"), planificacion = datos.planificacion.copy(estado = "FINALIZADA"))
+            }
             return Result.success(datos.tarea)
         }
+
+        var finalizarProyectoAlCompletar = false
     }
 }

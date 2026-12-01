@@ -27,7 +27,7 @@ class MisTareasScreenTest {
         val vm = MisTareasViewModel(repository)
         compose.setContent {
             MaterialTheme {
-                MisTareasScreen(proyectoId = 7, onBack = {}, onPerfil = {}, viewModel = vm)
+                MisTareasScreen(proyectoId = 7, onBack = {}, viewModel = vm)
             }
         }
         compose.waitForIdle()
@@ -39,11 +39,26 @@ class MisTareasScreenTest {
         mostrar()
         compose.onNodeWithText("Proyecto de prueba").assertIsDisplayed()
         compose.onNodeWithText("Hola, Alexis").assertIsDisplayed()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("API de matrícula"))
         compose.onNodeWithText("API de matrícula").assertIsDisplayed()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Confirmadas (0)"))
         compose.onNodeWithText("Confirmadas (0)").performClick()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("No hay tareas en esta categoría."))
         compose.onNodeWithText("No hay tareas en esta categoría.").assertIsDisplayed()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Por confirmar (1)"))
         compose.onNodeWithText("Por confirmar (1)").performClick()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("API de matrícula"))
         compose.onNodeWithText("API de matrícula").assertIsDisplayed()
+    }
+
+    @Test
+    fun deslizarActualizaLasTareas() {
+        val repository = RepositorioPrueba()
+        mostrar(repository)
+        val anteriores = repository.cargas
+        compose.onNodeWithTag("tareas-actualizar").performTouchInput { swipeDown() }
+        compose.waitUntil(5_000) { repository.cargas > anteriores }
+        compose.onNodeWithText("Proyecto de prueba").assertIsDisplayed()
     }
 
     @Test
@@ -56,6 +71,7 @@ class MisTareasScreenTest {
         compose.onAllNodesWithText("Confirmar todas").onLast().performClick()
         compose.onNodeWithText("Esperando confirmaciones del equipo").assertIsDisplayed()
         compose.onNodeWithText("Confirmar todas").assertIsNotEnabled()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("ALTA"))
         compose.onNodeWithText("ALTA").assertExists()
         compose.runOnIdle {
             assertEquals(1, repository.confirmaciones)
@@ -64,16 +80,14 @@ class MisTareasScreenTest {
     }
 
     @Test
-    fun solicitudVaciaNoSeEnviaYElBorradorSePuedeDescartarSinReabrir() {
+    fun solicitudVaciaNoSeEnviaYSePuedeCancelar() {
         val repository = RepositorioPrueba()
         mostrar(repository)
-        compose.onNodeWithText("Solicitar ajuste").performScrollTo().performClick()
+        compose.onNodeWithText("Solicitar cambios").performClick()
         compose.onNodeWithText("Enviar solicitud").assertIsNotEnabled()
         compose.onNodeWithText("Motivos del ajuste").performTextInput("Necesito apoyo")
         compose.onNodeWithText("Cancelar").performClick()
-        compose.onNodeWithText("¿Descartar el borrador?").assertIsDisplayed()
-        compose.onNodeWithText("Descartar").performClick()
-        compose.onNodeWithText("Solicitar ajuste · TK-21").assertDoesNotExist()
+        compose.onNodeWithText("Enviar solicitud").assertDoesNotExist()
         compose.runOnIdle { assertNull(repository.comentario) }
     }
 
@@ -81,12 +95,12 @@ class MisTareasScreenTest {
     fun solicitudIncluyeContextoDeLaTareaYSeRecargaTrasGuardar() {
         val repository = RepositorioPrueba()
         mostrar(repository)
-        compose.onNodeWithText("Solicitar ajuste").performScrollTo().performClick()
+        compose.onNodeWithText("Solicitar cambios").performClick()
         compose.onNodeWithText("Motivos del ajuste").performTextInput("Necesito apoyo")
         compose.onNodeWithText("Enviar solicitud").performClick()
-        compose.onNodeWithText("Solicitar ajuste · TK-21").assertDoesNotExist()
+        compose.onNodeWithText("Enviar solicitud").assertDoesNotExist()
         compose.runOnIdle {
-            assertEquals("TK-21 · API de matrícula\nNecesito apoyo", repository.comentario)
+            assertEquals("Necesito apoyo", repository.comentario)
             assertTrue(repository.cargas >= 2)
         }
     }
@@ -94,12 +108,10 @@ class MisTareasScreenTest {
     @Test
     fun errorDeRecargaBloqueaAccionesHastaActualizar() {
         val repository = RepositorioPrueba()
-        mostrar(repository)
-        compose.runOnIdle { repository.fallarCarga = true }
-        compose.onNodeWithContentDescription("Actualizar tareas").performClick()
+        val vm = mostrar(repository)
+        compose.runOnIdle { repository.fallarCarga = true; vm.cargar(7) }
         compose.onNodeWithText("Confirmar todas").assertIsNotEnabled()
-        compose.runOnIdle { repository.fallarCarga = false }
-        compose.onNodeWithContentDescription("Actualizar tareas").performClick()
+        compose.runOnIdle { repository.fallarCarga = false; vm.cargar(7) }
         compose.onNodeWithText("Confirmar todas").assertIsEnabled()
     }
 
@@ -121,35 +133,142 @@ class MisTareasScreenTest {
     }
 
     @Test
-    fun planificacionActivaSustituyeConfirmacionYAbreLaTareaSeleccionada() {
+    fun planificacionActivaSoloPermiteRegistrarAvanceDesdeCadaTarea() {
         val repository = RepositorioPrueba()
-        repository.datos = repository.datos.copy(planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"))
+        val primeraTarea = repository.datos.tareas.single()
+        repository.datos = repository.datos.copy(
+            planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"),
+            tareas = listOf(primeraTarea, primeraTarea.copy(id = 22, nombre = "Pruebas de matrícula"))
+        )
         val vm = MisTareasViewModel(repository)
         var seleccionada: Long? = null
         compose.setContent {
             MaterialTheme {
-                MisTareasScreen(7, {}, {}, vm, onRegistrarAvance = { seleccionada = it })
+                MisTareasScreen(7, {}, vm, onRegistrarAvance = { seleccionada = it })
             }
         }
+        compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
         compose.onNodeWithText("Confirmar todas").assertDoesNotExist()
-        compose.onNodeWithText("Registrar avance").assertIsEnabled().performClick()
-        compose.onNodeWithText("Selecciona una tarea").assertIsDisplayed()
-        compose.onNodeWithText("TK-21 · API de matrícula").performClick()
-        compose.runOnIdle { assertEquals(21L, seleccionada); assertEquals(0, repository.confirmaciones) }
+        compose.onNodeWithText("Solicitar cambios").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
+        listOf(21L, 22L).forEach { id ->
+            val boton = hasText("Registrar avance de esta tarea") and hasAnyAncestor(hasTestTag("tarea-$id"))
+            compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(boton)
+            compose.onNode(boton).assertIsDisplayed().assertIsEnabled().performClick()
+            compose.onNodeWithText("Selecciona una tarea").assertDoesNotExist()
+            compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
+            compose.runOnIdle { assertEquals(id, seleccionada); assertEquals(0, repository.confirmaciones) }
+        }
     }
 
     @Test
-    fun recargarDetectaActivacionDelEquipoYCambiaElBoton() {
+    fun recargarDetectaActivacionDelEquipoYRetiraLaBarraFija() {
         val repository = RepositorioPrueba()
-        mostrar(repository)
-        compose.onNodeWithText("Confirmar todas").assertExists()
+        val vm = mostrar(repository)
+        compose.onNodeWithTag("mis-tareas-acciones").assertIsDisplayed()
+        compose.onNodeWithText("Confirmar todas").assertIsEnabled()
+        compose.onNodeWithText("Solicitar cambios").assertIsEnabled()
         compose.runOnIdle {
             repository.datos = repository.datos.copy(planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"))
         }
-        compose.onNodeWithContentDescription("Actualizar tareas").performClick()
+        compose.runOnIdle { vm.cargar(7) }
+        compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
         compose.onNodeWithText("Confirmar todas").assertDoesNotExist()
-        compose.onNodeWithText("Registrar avance").assertIsEnabled()
+        compose.onNodeWithText("Solicitar cambios").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
         compose.onNodeWithText("Por confirmar (1)").assertDoesNotExist()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Registrar avance de esta tarea"))
+        compose.onNodeWithText("Registrar avance de esta tarea").assertIsDisplayed().assertIsEnabled()
+    }
+
+    @Test
+    fun propuestaConservaAccionesFijasAlDesplazarLasTareas() {
+        mostrar()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Ver detalles"))
+        compose.onNodeWithTag("mis-tareas-acciones").assertIsDisplayed()
+        compose.onNodeWithText("Confirmar todas").assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText("Solicitar cambios").assertIsDisplayed().assertIsEnabled()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance de esta tarea").assertDoesNotExist()
+    }
+
+    @Test
+    fun errorDeRecargaBloqueaAvanceDeLaTareaHastaActualizar() {
+        val repository = RepositorioPrueba()
+        repository.datos = repository.datos.copy(planificacion = repository.datos.planificacion!!.copy(estado = "ACTIVA"))
+        val vm = mostrar(repository)
+        compose.runOnIdle { repository.fallarCarga = true; vm.cargar(7) }
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Registrar avance de esta tarea"))
+        compose.onNodeWithText("Registrar avance de esta tarea").assertIsNotEnabled()
+        compose.onNodeWithTag("mis-tareas-acciones").assertDoesNotExist()
+        compose.runOnIdle { repository.fallarCarga = false; vm.cargar(7) }
+        compose.onNodeWithText("Registrar avance de esta tarea").assertIsEnabled()
+    }
+
+    @Test
+    fun buscaPorNombreYLimpiaResultadosSinModificarDatos() {
+        val repo = RepositorioPrueba()
+        mostrar(repo)
+        compose.onNodeWithTag("buscar-mis-tareas").performTextInput("sin coincidencias")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("No hay tareas que coincidan con tu búsqueda."))
+        compose.onNodeWithText("Mostrar todas las tareas").performClick()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("API de matrícula"))
+        compose.onNodeWithText("API de matrícula").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, repo.confirmaciones); assertEquals(1, repo.datos.tareas.size) }
+    }
+
+    @Test
+    fun filtraEstadosRealesDuranteLaEjecucion() {
+        val repo = RepositorioPrueba()
+        repo.datos = repo.datos.copy(
+            planificacion = repo.datos.planificacion!!.copy(estado = "ACTIVA"),
+            tareas = listOf(repo.datos.tareas.single().copy(estado = "COMPLETADA"))
+        )
+        mostrar(repo)
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Pendientes (0)"))
+        compose.onNodeWithText("Pendientes (0)").performClick()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("No hay tareas en esta categoría."))
+        compose.onNodeWithText("No hay tareas en esta categoría.").assertIsDisplayed()
+        compose.onNodeWithText("Mostrar todas las tareas").performClick()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Completada"))
+        compose.onNodeWithText("Completada").assertIsDisplayed()
+        compose.onNodeWithText("Por confirmar").assertDoesNotExist()
+    }
+
+    @Test
+    fun detallesMuestranDescripcionCompletaYDependencias() {
+        mostrar()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Ver detalles"))
+        compose.onNodeWithText("Ver detalles").performClick()
+        compose.onNodeWithText("TK-21 · API de matrícula").assertIsDisplayed()
+        compose.onNodeWithText("Responsable: alexis@ejemplo.com").assertIsDisplayed()
+        compose.onNodeWithText("Estado de ejecución: Pendiente").assertIsDisplayed()
+        compose.onNodeWithText("Cerrar").performClick()
+        compose.onNodeWithText("TK-21 · API de matrícula").assertDoesNotExist()
+    }
+
+    @Test
+    fun sinTareasNoOfreceConfirmacionesNiBuscador() {
+        val repo = RepositorioPrueba()
+        repo.datos = repo.datos.copy(tareas = emptyList())
+        mostrar(repo)
+        compose.onNodeWithText("Confirmar todas").assertDoesNotExist()
+        compose.onNodeWithTag("buscar-mis-tareas").assertDoesNotExist()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("No tienes tareas asignadas en este proyecto."))
+        compose.onNodeWithText("No tienes tareas asignadas en este proyecto.").assertIsDisplayed()
+    }
+
+    @Test
+    fun proyectoCerradoSoloOfreceHistorialSinConfirmaciones() {
+        val repo = RepositorioPrueba()
+        repo.datos = repo.datos.copy(planificacion = repo.datos.planificacion!!.copy(estado = "FINALIZADA"))
+        mostrar(repo)
+        compose.onNodeWithText("Confirmar todas").assertDoesNotExist()
+        compose.onNodeWithText("Registrar avance").assertDoesNotExist()
+        compose.onNodeWithTag("mis-tareas-lista").performScrollToNode(hasText("Ver historial de avances"))
+        compose.onNodeWithText("Ver historial de avances").assertIsDisplayed()
+        compose.onNodeWithText("Por confirmar").assertDoesNotExist()
     }
 
     private class RepositorioPrueba : MisTareasRepository {

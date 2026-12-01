@@ -27,19 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-
-// ---------- Colores ----------
-private val Primary = Color(0xFF3F2FD0)
-private val ScreenBg = Color(0xFFF7F7FF)
-private val FieldBg = Color(0xFFFFFFFF)
-private val FieldBorder = Color(0xFFE3E4F2)
-private val ErrorBg = Color(0xFFFFD9D9)
-private val ErrorRed = Color(0xFFB3141B)
-private val ErrorFieldBg = Color(0xFFFFF4F4)
-private val SuccessGreen = Color(0xFF1E8E4E)
-private val TextDark = Color(0xFF1B1B2F)
-private val TextGray = Color(0xFF5E6075)
-private val ChipBg = Color(0xFFE7E8F6)
+import com.prieto.colab_movil.ui.theme.ColabTheme
 
 /** Nivel de seguridad: 0 (vacía) a 3 (alta). */
 private fun passwordStrength(p: String): Int {
@@ -87,7 +75,7 @@ fun RegisterScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(ColabTheme.colors.authBackground)
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -98,19 +86,19 @@ fun RegisterScreen(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Primary),
+                    .background(ColabTheme.colors.authPrimary),
                 contentAlignment = Alignment.Center
-            ) { Text("C", color = Color.White, fontWeight = FontWeight.Bold) }
+            ) { Text("C", color = ColabTheme.colors.onAuthPrimary, fontWeight = FontWeight.Bold) }
             Spacer(Modifier.width(8.dp))
-            Text("Colab", fontWeight = FontWeight.SemiBold, color = TextDark)
+            Text("Colab", fontWeight = FontWeight.SemiBold, color = ColabTheme.colors.authText)
         }
 
         Spacer(Modifier.height(20.dp))
-        Text("Crear cuenta", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = TextDark)
+        Text("Crear cuenta", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = ColabTheme.colors.authText)
         Spacer(Modifier.height(6.dp))
         Text(
             "Únete a la comunidad de desarrollo de proyectos de software en TECSUP.",
-            color = TextGray,
+            color = ColabTheme.colors.authMuted,
             fontSize = 15.sp,
             lineHeight = 21.sp
         )
@@ -123,25 +111,25 @@ fun RegisterScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(ErrorBg)
+                        .background(ColabTheme.colors.registerErrorContainer)
                         .padding(14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(
                             Icons.Filled.Error, contentDescription = null,
-                            tint = ErrorRed, modifier = Modifier.size(22.dp)
+                            tint = ColabTheme.colors.authError, modifier = Modifier.size(22.dp)
                         )
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 if (isEmailRegistered) "Correo ya registrado" else "Error de registro",
-                                color = ErrorRed, fontWeight = FontWeight.SemiBold
+                                color = ColabTheme.colors.authError, fontWeight = FontWeight.SemiBold
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 if (isEmailRegistered) "El correo ya está registrado. Si ya eres estudiante de TECSUP, intenta iniciar sesión o recuperar tu clave."
                                 else errorMessage,
-                                color = ErrorRed, fontSize = 13.sp, lineHeight = 18.sp
+                                color = ColabTheme.colors.authError, fontSize = 13.sp, lineHeight = 18.sp
                             )
                         }
                     }
@@ -156,13 +144,13 @@ fun RegisterScreen(
                                 modifier = Modifier.clickable(onClick = onLoginClick),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Iniciar sesión", color = Color(0xFF5A1015), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Iniciar sesión", color = ColabTheme.colors.registerErrorAction, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.width(4.dp))
-                                Icon(Icons.Filled.ArrowForward, null, tint = Color(0xFF5A1015), modifier = Modifier.size(14.dp))
+                                Icon(Icons.Filled.ArrowForward, null, tint = ColabTheme.colors.registerErrorAction, modifier = Modifier.size(14.dp))
                             }
                             Text(
                                 "Recuperar contraseña",
-                                color = ErrorRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                color = ColabTheme.colors.authError, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.clickable(onClick = onRecoverPasswordClick)
                             )
                         }
@@ -173,21 +161,21 @@ fun RegisterScreen(
         }
 
         // ---------- Nombre y apellidos ----------
-        LabelRow("Nombre y Apellidos") { Text("Obligatorio", color = TextGray, fontSize = 12.sp) }
+        LabelRow("Nombre y Apellidos") { Text("Obligatorio", color = ColabTheme.colors.authMuted, fontSize = 12.sp) }
         Spacer(Modifier.height(6.dp))
         TextField(
             value = name,
             onValueChange = { name = it; viewModel.resetState() },
             modifier = Modifier
                 .fillMaxWidth()
-                .border(BorderStroke(1.dp, FieldBorder), RoundedCornerShape(12.dp)),
+                .border(BorderStroke(1.dp, ColabTheme.colors.registerOutline), RoundedCornerShape(12.dp)),
             singleLine = true,
-            leadingIcon = { Icon(Icons.Filled.Person, null, tint = TextGray) },
+            leadingIcon = { Icon(Icons.Filled.Person, null, tint = ColabTheme.colors.authMuted) },
             trailingIcon = {
-                if (nameValid) Icon(Icons.Filled.CheckCircle, null, tint = SuccessGreen)
+                if (nameValid) Icon(Icons.Filled.CheckCircle, null, tint = ColabTheme.colors.registerSuccess)
             },
             shape = RoundedCornerShape(12.dp),
-            colors = fieldColors(FieldBg),
+            colors = fieldColors(MaterialTheme.colorScheme.surface),
             enabled = uiState !is RegisterUiState.Loading
         )
 
@@ -197,10 +185,10 @@ fun RegisterScreen(
         LabelRow("Correo institucional TECSUP") {
             Text(
                 "@tecsup.edu.pe",
-                color = TextGray, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                color = ColabTheme.colors.authMuted, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(ChipBg)
+                    .background(ColabTheme.colors.registerChip)
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             )
         }
@@ -211,62 +199,62 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .border(
-                    BorderStroke(1.dp, if (isEmailRegistered) ErrorRed else FieldBorder),
+                    BorderStroke(1.dp, if (isEmailRegistered) ColabTheme.colors.authError else ColabTheme.colors.registerOutline),
                     RoundedCornerShape(12.dp)
                 ),
             singleLine = true,
             leadingIcon = {
-                Icon(Icons.Filled.Email, null, tint = if (isEmailRegistered) ErrorRed else TextGray)
+                Icon(Icons.Filled.Email, null, tint = if (isEmailRegistered) ColabTheme.colors.authError else ColabTheme.colors.authMuted)
             },
             trailingIcon = {
-                if (isEmailRegistered) Icon(Icons.Filled.Warning, null, tint = ErrorRed)
+                if (isEmailRegistered) Icon(Icons.Filled.Warning, null, tint = ColabTheme.colors.authError)
             },
-            textStyle = LocalTextStyleWithColor(if (isEmailRegistered) ErrorRed else TextDark),
+            textStyle = LocalTextStyleWithColor(if (isEmailRegistered) ColabTheme.colors.authError else ColabTheme.colors.authText),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             shape = RoundedCornerShape(12.dp),
-            colors = fieldColors(if (isEmailRegistered) ErrorFieldBg else FieldBg),
+            colors = fieldColors(if (isEmailRegistered) ColabTheme.colors.registerErrorField else MaterialTheme.colorScheme.surface),
             enabled = uiState !is RegisterUiState.Loading
         )
         if (isEmailRegistered) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(ErrorRed))
+                Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(ColabTheme.colors.authError))
                 Spacer(Modifier.width(6.dp))
-                Text("Esta cuenta ya cuenta con un perfil activo", color = ErrorRed, fontSize = 12.sp)
+                Text("Esta cuenta ya cuenta con un perfil activo", color = ColabTheme.colors.authError, fontSize = 12.sp)
             }
         }
 
         Spacer(Modifier.height(16.dp))
 
         // ---------- Contraseña ----------
-        LabelRow("Contraseña") { Text("Obligatorio", color = TextGray, fontSize = 12.sp) }
+        LabelRow("Contraseña") { Text("Obligatorio", color = ColabTheme.colors.authMuted, fontSize = 12.sp) }
         Spacer(Modifier.height(6.dp))
         TextField(
             value = password,
             onValueChange = { password = it; viewModel.resetState() },
             modifier = Modifier
                 .fillMaxWidth()
-                .border(BorderStroke(1.dp, FieldBorder), RoundedCornerShape(12.dp)),
+                .border(BorderStroke(1.dp, ColabTheme.colors.registerOutline), RoundedCornerShape(12.dp)),
             singleLine = true,
-            leadingIcon = { Icon(Icons.Filled.Lock, null, tint = TextGray) },
+            leadingIcon = { Icon(Icons.Filled.Lock, null, tint = ColabTheme.colors.authMuted) },
             trailingIcon = {
                 Row(
                     modifier = Modifier
                         .padding(end = 8.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(ChipBg)
+                        .background(ColabTheme.colors.registerChip)
                         .clickable { passwordVisible = !passwordVisible }
                         .padding(horizontal = 8.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        null, tint = Primary, modifier = Modifier.size(16.dp)
+                        null, tint = ColabTheme.colors.authPrimary, modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
                         if (passwordVisible) "Ocultar" else "Mostrar",
-                        color = Primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                        color = ColabTheme.colors.authPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                     )
                 }
             },
@@ -274,7 +262,7 @@ fun RegisterScreen(
             else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             shape = RoundedCornerShape(12.dp),
-            colors = fieldColors(FieldBg),
+            colors = fieldColors(MaterialTheme.colorScheme.surface),
             enabled = uiState !is RegisterUiState.Loading
         )
 
@@ -283,9 +271,9 @@ fun RegisterScreen(
         // ---------- Nivel de seguridad ----------
         if (password.isNotEmpty()) {
             val (label, barColor) = when (strength) {
-                1 -> "Baja" to Color(0xFFE5484D)
-                2 -> "Media" to SuccessGreen
-                else -> "Alta" to SuccessGreen
+                1 -> "Baja" to ColabTheme.colors.passwordWeak
+                2 -> "Media" to ColabTheme.colors.registerSuccess
+                else -> "Alta" to ColabTheme.colors.registerSuccess
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -293,9 +281,9 @@ fun RegisterScreen(
             ) {
                 Text(
                     "Nivel de seguridad: $label",
-                    color = TextDark, fontSize = 12.sp, fontWeight = FontWeight.Medium
+                    color = ColabTheme.colors.authText, fontSize = 12.sp, fontWeight = FontWeight.Medium
                 )
-                Text("$strength / 3", color = TextDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("$strength / 3", color = ColabTheme.colors.authText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -305,18 +293,18 @@ fun RegisterScreen(
                             .weight(1f)
                             .height(6.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(if (i < strength) barColor else Color(0xFFDCDDEE))
+                            .background(if (i < strength) barColor else ColabTheme.colors.passwordTrack)
                     )
                 }
             }
             Spacer(Modifier.height(8.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Info, null, tint = TextGray, modifier = Modifier.size(14.dp))
+            Icon(Icons.Filled.Info, null, tint = ColabTheme.colors.authMuted, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 "Mínimo 6 caracteres (incluye letras y números)",
-                color = TextGray, fontSize = 12.sp
+                color = ColabTheme.colors.authMuted, fontSize = 12.sp
             )
         }
 
@@ -327,19 +315,19 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 4.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
                 checked = acceptTerms,
                 onCheckedChange = { acceptTerms = it },
-                colors = CheckboxDefaults.colors(checkedColor = Primary),
+                colors = CheckboxDefaults.colors(checkedColor = ColabTheme.colors.authPrimary),
                 enabled = uiState !is RegisterUiState.Loading
             )
             Text(
                 buildTermsText(),
-                fontSize = 12.sp, lineHeight = 17.sp, color = TextDark,
+                fontSize = 12.sp, lineHeight = 17.sp, color = ColabTheme.colors.authText,
                 modifier = Modifier.clickable(onClick = onTermsClick)
             )
         }
@@ -355,14 +343,15 @@ fun RegisterScreen(
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Primary,
-                disabledContainerColor = Primary.copy(alpha = 0.45f),
-                disabledContentColor = Color.White
+                containerColor = ColabTheme.colors.authPrimary,
+                contentColor = ColabTheme.colors.onAuthPrimary,
+                disabledContainerColor = ColabTheme.colors.authPrimary.copy(alpha = 0.45f),
+                disabledContentColor = ColabTheme.colors.onAuthPrimary
             )
         ) {
             if (uiState is RegisterUiState.Loading) {
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = ColabTheme.colors.onAuthPrimary,
                     modifier = Modifier.size(24.dp),
                     strokeWidth = 2.dp
                 )
@@ -376,10 +365,10 @@ fun RegisterScreen(
         Spacer(Modifier.height(16.dp))
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            Text("¿Ya tienes cuenta? ", color = TextGray)
+            Text("¿Ya tienes cuenta? ", color = ColabTheme.colors.authMuted)
             Text(
                 "Inicia sesión",
-                color = Primary, fontWeight = FontWeight.SemiBold,
+                color = ColabTheme.colors.authPrimary, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable(onClick = onLoginClick)
             )
         }
@@ -395,7 +384,7 @@ private fun LabelRow(label: String, trailing: @Composable () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontWeight = FontWeight.SemiBold, color = TextDark, fontSize = 14.sp)
+        Text(label, fontWeight = FontWeight.SemiBold, color = ColabTheme.colors.authText, fontSize = 14.sp)
         trailing()
     }
 }
@@ -406,18 +395,19 @@ private fun fieldColors(container: Color) = TextFieldDefaults.colors(
     unfocusedContainerColor = container,
     focusedIndicatorColor = Color.Transparent,
     unfocusedIndicatorColor = Color.Transparent,
-    cursorColor = Primary
+    cursorColor = ColabTheme.colors.authPrimary
 )
 
 @Composable
 private fun LocalTextStyleWithColor(color: Color) =
     LocalTextStyle.current.copy(color = color)
 
+@Composable
 private fun buildTermsText() = androidx.compose.ui.text.buildAnnotatedString {
     append("Acepto los ")
     pushStyle(
         androidx.compose.ui.text.SpanStyle(
-            color = Primary,
+            color = ColabTheme.colors.authPrimary,
             fontWeight = FontWeight.SemiBold
         )
     )
